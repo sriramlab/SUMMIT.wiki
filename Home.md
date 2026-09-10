@@ -1,1 +1,43 @@
-Welcome to the SUMMIT wiki!
+# SUMMIT user guide
+
+SUMMIT estimates heritability and genetic correlation, computes reference LD
+scores, and fits gene–environment interaction models and polygenic scores.
+
+Start with [Installation](https://github.com/bronsonj98/SUMMIT/wiki/Installation), try the synthetic
+example below, then choose an analysis guide. [Input files](https://github.com/bronsonj98/SUMMIT/wiki/Input-files)
+describes the formats needed for your own data.
+
+```bash
+python example/prepare_example_inputs.py
+bash example/estimate_partitioned_gwldscore.sh
+bash example/h2_ldscore.sh
+```
+
+Run these commands from an installed SUMMIT checkout. Generated inputs and
+results go to `example/out/`.
+
+## Choose an analysis
+
+| Analysis | Guide |
+|---|---|
+| Genome-wide or windowed LD scores | [LD scores](https://github.com/bronsonj98/SUMMIT/wiki/LD-scores) |
+| Total or partitioned h² and rg | [Heritability and genetic correlation](https://github.com/bronsonj98/SUMMIT/wiki/Heritability-and-genetic-correlation) |
+| Many traits or annotation models | [Batch analyses](https://github.com/bronsonj98/SUMMIT/wiki/Batch-analyses) |
+| One environment, including heterogeneous residual variance | [G×E models](https://github.com/bronsonj98/SUMMIT/wiki/GxE-models) |
+| Joint continuous and categorical environments | [Multiple environments](https://github.com/bronsonj98/SUMMIT/wiki/Multiple-environments) |
+| Context-dependent genetic prediction | [Polygenic scores](https://github.com/bronsonj98/SUMMIT/wiki/Polygenic-scores) |
+| Python model construction and mathematical details | [PGS API](https://github.com/bronsonj98/SUMMIT/wiki/PGS-API), [Methods](https://github.com/bronsonj98/SUMMIT/wiki/Methods) |
+| Research extensions | [Contextual Python API](https://github.com/bronsonj98/SUMMIT/wiki/Contextual-Python-API) |
+
+## Results and background
+
+- [Real-data results](https://github.com/bronsonj98/SUMMIT/wiki/Real-data-results): genetic-variance estimates from
+  UK Biobank, with aggregate figures and downloadable plot data.
+- [Benchmarks](https://github.com/bronsonj98/SUMMIT/wiki/Benchmarks): runtime, memory, and reproduction commands.
+- [Methods](https://github.com/bronsonj98/SUMMIT/wiki/Methods): model definitions and estimating equations.
+- [Troubleshooting](https://github.com/bronsonj98/SUMMIT/wiki/Troubleshooting): input, installation, and fitting errors.
+
+The main `summit` command supports LD scores, h²/rg, and one-environment G×E.
+Joint generalized G×E estimation is available through Python, with a separate
+planning and inspection command. PGS uses `summit-pgs`. Research functions in
+`summit.context` are identified in their guide.
