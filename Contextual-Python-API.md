@@ -3,7 +3,7 @@
 `summit.context` provides continuous and categorical context coding, covariance
 summaries, and research analyses. Dense builders are intended for small numerical
 checks. The native reference/trait interface streams BED input; generalized
-per-SNP estimation is described separately in [Multiple environments](https://github.com/bronsonj98/SUMMIT/wiki/Multiple-environments).
+per-SNP estimation is described separately in [Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments).
 
 ## Context coding
 

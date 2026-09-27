@@ -45,12 +45,12 @@ before using statistics from a different association model.
 Optional `COV_RANK` or `P_EFF` gives the number of non-intercept GWAS covariates;
 `--cov-rank` overrides it. The rg calculation uses this metadata. The current
 h² calculation uses a covariate-rank value of zero, including when h² supplies
-the denominator for rg. [Methods](https://github.com/bronsonj98/SUMMIT/wiki/Methods) explains the calculation.
+the denominator for rg. [Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods) explains the calculation.
 
 Binary PCGC uses a separate joint `.binary.npz` artifact containing compatible
 trait and reference moments. Prepare it from a `FID IID Y` table, population
 prevalence, population genotype scales, and optional risk covariates; see
-[Binary traits and PCGC](https://github.com/bronsonj98/SUMMIT/wiki/Binary-traits-and-PCGC). Its annotation TSV has
+[Binary traits and PCGC](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC). Its annotation TSV has
 `SNP` followed only by named nonnegative weight columns.
 
 ## LD scores and annotations
@@ -63,7 +63,7 @@ columns. An annotation file contains either:
 
 Row order must match the genotype or LD-score SNP order. Omit `--annot` for a
 single-component model. Disjoint bins and overlapping annotations have different
-interpretations; see [Heritability and genetic correlation](https://github.com/bronsonj98/SUMMIT/wiki/Heritability-and-genetic-correlation).
+interpretations; see [Heritability and genetic correlation](https://github.com/sriramlab/SUMMIT/wiki/Heritability-and-genetic-correlation).
 
 For chromosome-split h²/rg files, `@` expands to chromosomes 1–22, for example
 `reference/chr@.gw.ldscore.gz`.

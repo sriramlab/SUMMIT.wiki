@@ -1,12 +1,12 @@
 # Heritability and genetic correlation
 
 These analyses require GWAS summary statistics, reference LD scores, and
-optional SNP annotations. See [Input files](https://github.com/bronsonj98/SUMMIT/wiki/Input-files) for column names.
+optional SNP annotations. See [Input files](https://github.com/sriramlab/SUMMIT/wiki/Input-files) for column names.
 
-For binary traits, [PCGC](https://github.com/bronsonj98/SUMMIT/wiki/Binary-traits-and-PCGC) prepares ascertainment-aware
+For binary traits, [PCGC](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC) prepares ascertainment-aware
 moments from individual data. Ordinary logistic beta/SE files cannot substitute
 for those moments. To estimate covariance between two traits' environmental
-genetic responses, use the [cross-trait research API](https://github.com/bronsonj98/SUMMIT/wiki/Cross-trait-analysis).
+genetic responses, use the [cross-trait research API](https://github.com/sriramlab/SUMMIT/wiki/Cross-trait-analysis).
 
 ## Heritability
 
@@ -72,7 +72,7 @@ because their strand is ambiguous.
 The default estimation mode is `--weight-mode he`. `--weight-mode ldsc` uses
 an iterative weighted LD-score regression with a fixed univariate intercept
 and a separately resolved overlap covariance. It is a different estimator;
-its formulas and limits are in [Methods](https://github.com/bronsonj98/SUMMIT/wiki/Methods).
+its formulas and limits are in [Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods).
 
 ## Interpretation
 
@@ -85,4 +85,4 @@ Raw estimates can be negative, and rg may be undefined when its h² denominator
 is nonpositive. Do not turn those cases into zero or a bounded correlation.
 Strongly collinear annotations may make components unidentifiable.
 
-See [Batch analyses](https://github.com/bronsonj98/SUMMIT/wiki/Batch-analyses) for shared loading across many traits.
+See [Batch analyses](https://github.com/sriramlab/SUMMIT/wiki/Batch-analyses) for shared loading across many traits.

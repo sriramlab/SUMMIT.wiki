@@ -3,11 +3,10 @@
 SUMMIT estimates heritability and genetic correlation, computes reference LD
 scores, and fits gene–environment interaction models and polygenic scores.
 
-Start with [Installation](https://github.com/bronsonj98/SUMMIT/wiki/Installation), try the synthetic
-example below, then choose an analysis guide. [Input files](https://github.com/bronsonj98/SUMMIT/wiki/Input-files)
+Start with [Installation](https://github.com/sriramlab/SUMMIT/wiki/Installation), try the synthetic
+example below, then choose an analysis guide. [Input files](https://github.com/sriramlab/SUMMIT/wiki/Input-files)
 describes the formats needed for your own data.
-[Commands and options](https://github.com/bronsonj98/SUMMIT/wiki/Commands-and-options) lists shared controls and
-compatibility spellings.
+[Commands and options](https://github.com/sriramlab/SUMMIT/wiki/Commands-and-options) lists the commands and shared controls.
 
 ```bash
 python example/prepare_example_inputs.py
@@ -22,24 +21,24 @@ results go to `example/out/`.
 
 | Analysis | Guide |
 |---|---|
-| Genome-wide or windowed LD scores | [LD scores](https://github.com/bronsonj98/SUMMIT/wiki/LD-scores) |
-| Total or partitioned h² and rg | [Heritability and genetic correlation](https://github.com/bronsonj98/SUMMIT/wiki/Heritability-and-genetic-correlation) |
-| Many traits or annotation models | [Batch analyses](https://github.com/bronsonj98/SUMMIT/wiki/Batch-analyses) |
-| One environment, including heterogeneous residual variance | [G×E models](https://github.com/bronsonj98/SUMMIT/wiki/GxE-models) |
-| Joint continuous and categorical environments | [Multiple environments](https://github.com/bronsonj98/SUMMIT/wiki/Multiple-environments) |
-| Shared genetic responses across traits | [Cross-trait response models](https://github.com/bronsonj98/SUMMIT/wiki/Cross-trait-analysis) |
-| Binary traits with case–control ascertainment | [Binary traits and PCGC](https://github.com/bronsonj98/SUMMIT/wiki/Binary-traits-and-PCGC) |
-| Context-dependent genetic prediction | [Polygenic scores](https://github.com/bronsonj98/SUMMIT/wiki/Polygenic-scores) |
-| Python model construction and mathematical details | [PGS API](https://github.com/bronsonj98/SUMMIT/wiki/PGS-API), [Methods](https://github.com/bronsonj98/SUMMIT/wiki/Methods) |
-| Research extensions | [Contextual Python API](https://github.com/bronsonj98/SUMMIT/wiki/Contextual-Python-API) |
+| Genome-wide or windowed LD scores | [LD scores](https://github.com/sriramlab/SUMMIT/wiki/LD-scores) |
+| Total or partitioned h² and rg | [Heritability and genetic correlation](https://github.com/sriramlab/SUMMIT/wiki/Heritability-and-genetic-correlation) |
+| Many traits or annotation models | [Batch analyses](https://github.com/sriramlab/SUMMIT/wiki/Batch-analyses) |
+| One environment, including heterogeneous residual variance | [G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models) |
+| Joint continuous and categorical environments | [Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments) |
+| Shared genetic responses across traits | [Cross-trait response models](https://github.com/sriramlab/SUMMIT/wiki/Cross-trait-analysis) |
+| Binary traits with case–control ascertainment | [Binary traits and PCGC](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC) |
+| Context-dependent genetic prediction | [Polygenic scores](https://github.com/sriramlab/SUMMIT/wiki/Polygenic-scores) |
+| Python model construction and mathematical details | [PGS API](https://github.com/sriramlab/SUMMIT/wiki/PGS-API), [Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods) |
+| Research extensions | [Contextual Python API](https://github.com/sriramlab/SUMMIT/wiki/Contextual-Python-API) |
 
 ## Results and background
 
-- [Real-data results](https://github.com/bronsonj98/SUMMIT/wiki/Real-data-results): genetic-variance estimates from
+- [Real-data results](https://github.com/sriramlab/SUMMIT/wiki/Real-data-results): genetic-variance estimates from
   UK Biobank, with aggregate figures and downloadable plot data.
-- [Benchmarks](https://github.com/bronsonj98/SUMMIT/wiki/Benchmarks): runtime, memory, and reproduction commands.
-- [Methods](https://github.com/bronsonj98/SUMMIT/wiki/Methods): model definitions and estimating equations.
-- [Troubleshooting](https://github.com/bronsonj98/SUMMIT/wiki/Troubleshooting): input, installation, and fitting errors.
+- [Benchmarks](https://github.com/sriramlab/SUMMIT/wiki/Benchmarks): runtime, memory, and reproduction commands.
+- [Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods): model definitions and estimating equations.
+- [Troubleshooting](https://github.com/sriramlab/SUMMIT/wiki/Troubleshooting): input, installation, and fitting errors.
 
 The main `summit` command supports LD scores, h²/rg, one-environment G×E,
 and binary-trait PCGC preparation and inference.

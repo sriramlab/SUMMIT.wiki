@@ -2,7 +2,7 @@
 
 The measurements below describe specific tested workloads. Runtime depends on
 panel size, annotations, context dimension, storage, and CPU configuration.
-For estimated genetic variance in UK Biobank, see [Real-data results](https://github.com/bronsonj98/SUMMIT/wiki/Real-data-results).
+For estimated genetic variance in UK Biobank, see [Real-data results](https://github.com/sriramlab/SUMMIT/wiki/Real-data-results).
 
 ## PGS synthetic benchmark
 

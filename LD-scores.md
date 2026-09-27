@@ -48,7 +48,7 @@ decoded panels and cache.
 ## Choosing resources
 
 `--num-threads` sets the CPU thread count. `--block-size` controls variants per
-block; smaller blocks reduce temporary memory. `--target-mem` sets the
+block; smaller blocks reduce temporary memory. `--memory-gib` sets the
 sketch-panel or windowed-LD memory budget in GiB. Use an explicit budget on a cluster
 when the process cannot detect its scheduler allocation.
 
@@ -64,5 +64,5 @@ conditional on the reference panel. It excludes uncertainty from sampling that p
 For per-SNP variances and approximate 95% intervals, add `--write-ld-mc-var`. This needs at least two vectors and additional storage.
 The intervals are pointwise. They may extend below zero.
 
-The [Methods](https://github.com/bronsonj98/SUMMIT/wiki/Methods) page gives the variance formula. For a runnable
+The [Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods) page gives the variance formula. For a runnable
 synthetic example, use `bash example/estimate_partitioned_gwldscore.sh`.

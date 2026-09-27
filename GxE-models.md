@@ -14,7 +14,7 @@ reference uses one fixed set of samples and variants.
 
 ```bash
 summit --geno reference.bed --env environment.tsv --covar covariates.tsv \
-  --nvecs 1024 --seed 1 --rand-dist rademacher --target-mem 16 \
+  --nvecs 1024 --seed 1 --rand-dist rademacher --memory-gib 16 \
   --num-threads 8 --out results/reference
 ```
 
@@ -80,7 +80,7 @@ The manifest identifies each trait's moments, GWAS, GWIS, and output prefix:
 `--gxe-env-cols exposure1,exposure2` builds independent one-environment models
 while sharing genotype reads. The environments must have the same complete
 sample set. For a joint model that includes covariance between environmental
-responses, see [Multiple environments](https://github.com/bronsonj98/SUMMIT/wiki/Multiple-environments).
+responses, see [Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments).
 
 ## A different study cohort
 
@@ -97,4 +97,4 @@ projected column norms of HWE-scaled genotypes for comparison with GENIE's
 kernel definition. It changes the variance-component interpretation. Keep
 reference and trait scaling consistent and report the chosen mode.
 
-[Methods](https://github.com/bronsonj98/SUMMIT/wiki/Methods) describes the feature definitions and reference transfer.
+[Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods) describes the feature definitions and reference transfer.

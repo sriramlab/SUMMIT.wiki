@@ -10,14 +10,14 @@ unrelated white British participants and 454,207 common array SNPs. The figure
 shows 15 traits selected by the largest SUM-RHE estimate-to-standard-error
 ratios. SUM-RHE estimates closely follow those from individual-level RHE.
 
-![Published heritability estimates for 15 UK Biobank traits, comparing SUM-RHE, RHE, LDSC, and SumHer.](https://raw.githubusercontent.com/wiki/bronsonj98/SUMMIT/assets/sum-rhe-published-ukb.jpg)
+![Published heritability estimates for 15 UK Biobank traits, comparing SUM-RHE, RHE, LDSC, and SumHer.](https://raw.githubusercontent.com/wiki/sriramlab/SUMMIT/assets/sum-rhe-published-ukb.jpg)
 
 Reproduced without modification from Figure 5 of
 [Jeong et al., Genome Research (2024)](https://doi.org/10.1101/gr.279207.124),
 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 These are results from the published SUM-RHE implementation.
 
-For commands, see [Heritability and genetic correlation](https://github.com/bronsonj98/SUMMIT/wiki/Heritability-and-genetic-correlation).
+For commands, see [Heritability and genetic correlation](https://github.com/sriramlab/SUMMIT/wiki/Heritability-and-genetic-correlation).
 
 ## Gene–environment interaction
 
@@ -26,7 +26,7 @@ residual variance. Its published UK Biobank analysis used 291,273 unrelated whit
 British participants and 454,207 common array SNPs. Each exposure was fitted
 separately, standardized, and included among the fixed effects.
 
-![Published GENIE interaction-heritability estimates for twelve traits across smoking, sex, age, and statin use.](https://raw.githubusercontent.com/wiki/bronsonj98/SUMMIT/assets/genie-published-gxe.png)
+![Published GENIE interaction-heritability estimates for twelve traits across smoking, sex, age, and statin use.](https://raw.githubusercontent.com/wiki/sriramlab/SUMMIT/assets/genie-published-gxe.png)
 
 The plot redraws published GENIE estimates for 12 traits spanning body size,
 blood pressure, lipids, and biomarkers. The same traits appear in every panel;
@@ -38,7 +38,7 @@ effects of the exposures.
 The results come from the individual-level GENIE implementation described in
 [Pazokitoroudi et al., AJHG (2024)](https://doi.org/10.1016/j.ajhg.2024.05.015).
 SUMMIT's summary-based implementation of the one-environment model is described
-in [G×E models](https://github.com/bronsonj98/SUMMIT/wiki/GxE-models); this figure illustrates the published model,
+in [G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models); this figure illustrates the published model,
 not a comparison of the two implementations.
 
 ### Plot data and reproduction
@@ -47,9 +47,9 @@ The [GENIE result tables](https://github.com/sriramlab/GENIE/tree/fd47d9265fae09
 provide the `h2gxe` and `h2gxe.se` columns used here. We used `all.age.norm.txt`
 and the `all.{smok,sex,statin}.norm.def.txt` tables.
 
-- [Plotted estimates and standard errors (CSV)](https://raw.githubusercontent.com/wiki/bronsonj98/SUMMIT/assets/genie-published-gxe.csv)
-- [Vector figure (SVG)](https://raw.githubusercontent.com/wiki/bronsonj98/SUMMIT/assets/genie-published-gxe.svg)
-- [Plotting script](https://github.com/bronsonj98/SUMMIT/blob/main/example/plot_published_results.py)
+- [Plotted estimates and standard errors (CSV)](https://raw.githubusercontent.com/wiki/sriramlab/SUMMIT/assets/genie-published-gxe.csv)
+- [Vector figure (SVG)](https://raw.githubusercontent.com/wiki/sriramlab/SUMMIT/assets/genie-published-gxe.svg)
+- [Plotting script](https://github.com/sriramlab/SUMMIT/blob/main/example/plot_published_results.py)
 
 From the repository root, with Matplotlib installed:
 

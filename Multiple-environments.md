@@ -5,7 +5,7 @@ basis. For example, `[1, exposure1, exposure2]` includes baseline effects,
 each environmental response, and their covariances. Contexts can be continuous,
 categorical, or a specified combination.
 
-The [cross-trait extension](https://github.com/bronsonj98/SUMMIT/wiki/Cross-trait-analysis) estimates the corresponding
+The [cross-trait extension](https://github.com/sriramlab/SUMMIT/wiki/Cross-trait-analysis) estimates the corresponding
 covariance between two traits, with separate sample masks and overlap handling.
 
 ## Workflow
@@ -24,7 +24,7 @@ across all context columns. The context-dependent features are
 This estimator has a Python interface. The command below plans
 resources and inspects results; it does not yet provide a general fit-spec CLI.
 The native reference executor currently requires BED and the Linux BLIS build
-noted in [Installation](https://github.com/bronsonj98/SUMMIT/wiki/Installation).
+noted in [Installation](https://github.com/sriramlab/SUMMIT/wiki/Installation).
 
 ## Plan resources
 
@@ -79,5 +79,5 @@ identify a subspace, so individual eigenvectors should not receive separate
 biological interpretations. With overlapping annotations, report the combined
 surface before interpreting conditional annotation coefficients.
 
-[Methods](https://github.com/bronsonj98/SUMMIT/wiki/Methods) gives the equations. [Contextual Python API](https://github.com/bronsonj98/SUMMIT/wiki/Contextual-Python-API)
+[Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods) gives the equations. [Contextual Python API](https://github.com/sriramlab/SUMMIT/wiki/Contextual-Python-API)
 covers categorical summaries, transformations, and other research functions.
