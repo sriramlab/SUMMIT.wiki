@@ -3,6 +3,7 @@
 **Start here**
 
 - [Installation](https://github.com/bronsonj98/SUMMIT/wiki/Installation)
+- [Commands and options](https://github.com/bronsonj98/SUMMIT/wiki/Commands-and-options)
 - [Input files](https://github.com/bronsonj98/SUMMIT/wiki/Input-files)
 - [Troubleshooting](https://github.com/bronsonj98/SUMMIT/wiki/Troubleshooting)
 
