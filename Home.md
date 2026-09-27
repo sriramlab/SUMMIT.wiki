@@ -25,6 +25,8 @@ results go to `example/out/`.
 | Many traits or annotation models | [Batch analyses](https://github.com/bronsonj98/SUMMIT/wiki/Batch-analyses) |
 | One environment, including heterogeneous residual variance | [G×E models](https://github.com/bronsonj98/SUMMIT/wiki/GxE-models) |
 | Joint continuous and categorical environments | [Multiple environments](https://github.com/bronsonj98/SUMMIT/wiki/Multiple-environments) |
+| Shared genetic responses across traits | [Cross-trait response models](https://github.com/bronsonj98/SUMMIT/wiki/Cross-trait-analysis) |
+| Binary traits with case–control ascertainment | [Binary traits and PCGC](https://github.com/bronsonj98/SUMMIT/wiki/Binary-traits-and-PCGC) |
 | Context-dependent genetic prediction | [Polygenic scores](https://github.com/bronsonj98/SUMMIT/wiki/Polygenic-scores) |
 | Python model construction and mathematical details | [PGS API](https://github.com/bronsonj98/SUMMIT/wiki/PGS-API), [Methods](https://github.com/bronsonj98/SUMMIT/wiki/Methods) |
 | Research extensions | [Contextual Python API](https://github.com/bronsonj98/SUMMIT/wiki/Contextual-Python-API) |
@@ -37,7 +39,9 @@ results go to `example/out/`.
 - [Methods](https://github.com/bronsonj98/SUMMIT/wiki/Methods): model definitions and estimating equations.
 - [Troubleshooting](https://github.com/bronsonj98/SUMMIT/wiki/Troubleshooting): input, installation, and fitting errors.
 
-The main `summit` command supports LD scores, h²/rg, and one-environment G×E.
+The main `summit` command supports LD scores, h²/rg, one-environment G×E,
+and binary-trait PCGC preparation and inference.
 Joint generalized G×E estimation is available through Python, with a separate
 planning and inspection command. PGS uses `summit-pgs`. Research functions in
-`summit.context` are identified in their guide.
+`summit.context` and binary cross-trait functions in `summit.pcgc.cross` are
+identified in their guides.

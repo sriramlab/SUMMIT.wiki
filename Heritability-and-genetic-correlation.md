@@ -3,6 +3,11 @@
 These analyses require GWAS summary statistics, reference LD scores, and
 optional SNP annotations. See [Input files](https://github.com/bronsonj98/SUMMIT/wiki/Input-files) for column names.
 
+For binary traits, [PCGC](https://github.com/bronsonj98/SUMMIT/wiki/Binary-traits-and-PCGC) prepares ascertainment-aware
+moments from individual data. Ordinary logistic beta/SE files cannot substitute
+for those moments. To estimate covariance between two traits' environmental
+genetic responses, use the [cross-trait research API](https://github.com/bronsonj98/SUMMIT/wiki/Cross-trait-analysis).
+
 ## Heritability
 
 ```bash

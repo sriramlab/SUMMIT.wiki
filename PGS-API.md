@@ -29,6 +29,13 @@ env BLIS_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 OMP_NUM_THREADS=8 MKL_NUM_THREADS=
 
 `scripts/prediction/demo.py` is a complete synthetic construction of both inputs.
 
+The default fitting RHS tile is 160 columns. A 28-candidate, five-component fit then
+uses one 140-column matrix batch per genotype block, reducing repeated reads
+of that block. `rhs_columns` (CLI `--rhs-columns`) remains an explicit memory
+and throughput control; smaller values can help when memory is tight. The
+planner includes the wider scratch in its admission estimate. This changes
+matrix tiling only; priors, FP64 arithmetic and convergence checks are unchanged.
+
 ## Building a trait
 
 `TraitTraining` combines source row and variant indices, y, the context matrix
@@ -122,6 +129,50 @@ one global intercept.
 The solver accepts a fit only after evaluating its true residual against the
 requested tolerance. A failed candidate raises `ConvergenceError`; no complete
 model bundle is published. See [Methods](https://github.com/bronsonj98/SUMMIT/wiki/Methods) for the linear system.
+
+## Long fits and restart state
+
+Pass `checkpoint="private/solver.npz"` to `fit_prediction` to save projected-PCG
+state after each completed solver pass. If the process is interrupted, repeat
+the call with the same arguments and `resume=True`. CLI equivalents are
+`--checkpoint private/solver.npz` and `--resume`.
+
+The checkpoint stores search directions, residuals, solutions, pending true
+checks, and already verified candidates. It does not store the genotype cache;
+resuming rebuilds that cache in one source pass. An interrupted pass is repeated.
+The file is replaced atomically and an exclusive sidecar lock rejects duplicate
+writers. The input, prior, solver, Python/native implementation, thread count,
+and block/RHS sizes must match. Existing checkpoints require explicit resume;
+existing output bundles are never overwritten. A solved checkpoint can export
+to a new directory if interruption left an incomplete model directory.
+
+Checkpoint vectors are individual-level training data. Keep the checkpoint and
+its `.lock` alongside protected training inputs, outside portable model bundles.
+Saving requires space for two generations during atomic replacement (about
+`6 * 8 * N * candidates` bytes plus small metadata for a single trait).
+
+The native executor fuses sample/SNP selection, allele orientation, missing-call
+imputation and FP64 scaling into one reusable block. It also reuses GEMM scratch.
+There is no genome-sized FP64 expansion in compact BED mode. Candidates awaiting
+true-residual verification remain frozen while their checks share the next
+genotype traversal with other candidates' CG steps. This does not relax any
+convergence threshold. The pass ledger distinguishes `cg`, `verification`, and
+`cg_and_verification`.
+
+For bound OpenMP workers, set explicit singleton `OMP_PLACES` and the other
+OpenMP controls before importing numerical libraries. The prediction API now
+registers this placement with the native backend, which gives BLIS workers the
+complete reserved CPU set. Ambiguous bound placement fails before cache setup.
+For example, on an allocation containing physical CPUs 0, 2, 4 and 6:
+
+```bash
+env OMP_NUM_THREADS=4 OMP_THREAD_LIMIT=4 OMP_DYNAMIC=FALSE \
+  OMP_MAX_ACTIVE_LEVELS=1 OMP_PROC_BIND=SPREAD OMP_PLACES='{0},{2},{4},{6}' \
+  BLIS_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python fit.py
+```
+
+Use the CPUs actually assigned by the scheduler. Native builds predating
+`prediction_execution_version=2` must be rebuilt for this Python implementation.
 
 ## Calibration and evaluation
 

@@ -13,6 +13,8 @@
 - [Batch analyses](https://github.com/bronsonj98/SUMMIT/wiki/Batch-analyses)
 - [G×E models](https://github.com/bronsonj98/SUMMIT/wiki/GxE-models)
 - [Multiple environments](https://github.com/bronsonj98/SUMMIT/wiki/Multiple-environments)
+- [Cross-trait response models](https://github.com/bronsonj98/SUMMIT/wiki/Cross-trait-analysis)
+- [Binary traits and PCGC](https://github.com/bronsonj98/SUMMIT/wiki/Binary-traits-and-PCGC)
 - [Polygenic scores](https://github.com/bronsonj98/SUMMIT/wiki/Polygenic-scores)
 
 **Results and reference**
