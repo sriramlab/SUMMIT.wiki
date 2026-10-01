@@ -30,22 +30,15 @@ CMAKE_ARGS=-DBLA_VENDOR=OpenBLAS python -m pip install --no-cache-dir .
 
 Both header paths should exist before rebuilding. OpenBLAS 0.3.31 or newer is
 required by native G×E; updating only the runtime or reinstalling with pip does
-not supply the missing development package. If NumPy uses another BLAS provider,
-follow the full [environment upgrade](https://github.com/sriramlab/SUMMIT/wiki/Installation#update-an-existing-macos-installation).
+not supply the missing development package. The environment file used in the
+[standard installation](https://github.com/sriramlab/SUMMIT/wiki/Installation#standard-installation) supplies the
+headers and selects OpenBLAS for NumPy.
 
 ## macOS: OpenMP is missing
 
 Install `llvm-openmp` with `conda install -c conda-forge llvm-openmp` in the
 activated SUMMIT environment, then repeat the build. Apple's compiler also
 requires the Xcode Command Line Tools; see [Installation](https://github.com/sriramlab/SUMMIT/wiki/Installation).
-
-## macOS: G×E reports that Linux /proc/self/fd is required
-
-This message comes from an older installation. Current SUMMIT supports BED-based
-G×E on macOS, including the native backend. Follow the
-[update instructions](https://github.com/sriramlab/SUMMIT/wiki/Installation#update-an-existing-macos-installation)
-to pull and rebuild the code. Pinned PGEN G×E input still requires Linux;
-use BED with its BIM and FAM companions on macOS.
 
 ## The installed command uses old code
 
