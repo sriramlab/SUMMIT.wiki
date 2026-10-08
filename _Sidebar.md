@@ -17,6 +17,7 @@
 - [Quantitative epistasis](https://github.com/sriramlab/SUMMIT/wiki/Epistasis)
 - [Cross-trait response models](https://github.com/sriramlab/SUMMIT/wiki/Cross-trait-analysis)
 - [Binary traits and PCGC](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC)
+- [Generalized G×E PCGC](https://github.com/sriramlab/SUMMIT/blob/main/docs/pcgc_gxe.md)
 - [Polygenic scores](https://github.com/sriramlab/SUMMIT/wiki/Polygenic-scores)
 
 **Results and reference**

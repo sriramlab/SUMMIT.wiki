@@ -9,16 +9,21 @@ as `summit pgs fit`.
 |---|---|
 | Genome-wide or windowed LD scores | `summit --geno ...` |
 | Heritability or genetic correlation | `summit --h2 ...` or `summit --rg ...` |
-| Binary-trait preparation and inference | `summit --binary-method pcgc ...` |
+| Additive and generalized G×E PCGC | `summit --binary-method pcgc ...` |
 | One-environment G×E | `summit --geno ... --env ...`, `--gxe-score-reference`, `--gxe-fit`, or `--gxe-fit-batch` |
 | Polygenic scores | `summit pgs {plan,fit,score,scale,inspect}` |
 | Generalized G×E reference planning and inspection | `summit reference {plan,inspect}` |
 | Cross-trait reference Z moments | `summit reference zpass` |
 | Quantitative epistasis | `summit epistasis {make-inputs,train-direction,prepare,prepare-traits,fit,combine,followup}` |
 
-Generalized G×E fitting and cross-trait response models use Python APIs.
-See [Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments) and
+Quantitative generalized G×E fitting and cross-trait response models use
+Python APIs. See [Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments) and
 [Cross-trait analysis](https://github.com/sriramlab/SUMMIT/wiki/Cross-trait-analysis) for their workflows.
+
+PCGC preparation (`--make-binary-sumstats`) saves both reference LD-score
+moments and trait score moments in one `.binary.npz` file. Pass that file to
+`--h2`; no separate `--ldscores` input is used. [Input files](https://github.com/sriramlab/SUMMIT/wiki/Input-files#files-used-for-inference)
+compares the formats used by each workflow.
 
 ## Shared controls
 

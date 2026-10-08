@@ -28,7 +28,7 @@ results go to `example/out/`.
 | Joint continuous and categorical environments | [Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments) |
 | Supplied epistasis targets and backgrounds | [Quantitative epistasis](https://github.com/sriramlab/SUMMIT/wiki/Epistasis) |
 | Shared genetic responses across traits | [Cross-trait response models](https://github.com/sriramlab/SUMMIT/wiki/Cross-trait-analysis) |
-| Binary traits with case–control ascertainment | [Binary traits and PCGC](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC) |
+| Binary traits with case–control ascertainment | [Additive PCGC](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC), [generalized G×E PCGC](https://github.com/sriramlab/SUMMIT/blob/main/docs/pcgc_gxe.md) |
 | Context-dependent genetic prediction | [Polygenic scores](https://github.com/sriramlab/SUMMIT/wiki/Polygenic-scores) |
 | Python model construction and mathematical details | [PGS API](https://github.com/sriramlab/SUMMIT/wiki/PGS-API), [Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods) |
 | Research extensions | [Contextual Python API](https://github.com/sriramlab/SUMMIT/wiki/Contextual-Python-API) |
@@ -42,8 +42,7 @@ results go to `example/out/`.
 - [Troubleshooting](https://github.com/sriramlab/SUMMIT/wiki/Troubleshooting): input, installation, and fitting errors.
 
 The main `summit` command supports LD scores, h²/rg, one-environment G×E,
-and binary-trait PCGC preparation and inference.
-Joint generalized G×E estimation is available through Python; `summit reference`
-provides planning and inspection. PGS uses `summit pgs`. Research functions in
-`summit.context` and binary cross-trait functions in `summit.pcgc.cross` are
-identified in their guides.
+and additive or generalized G×E PCGC. Quantitative generalized G×E fitting
+uses Python; `summit reference` provides planning and inspection. Epistasis
+uses `summit epistasis`, and PGS uses `summit pgs`. Each guide describes the
+available interfaces and statistical assumptions.
