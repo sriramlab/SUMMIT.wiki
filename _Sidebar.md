@@ -14,6 +14,7 @@
 - [Batch analyses](https://github.com/sriramlab/SUMMIT/wiki/Batch-analyses)
 - [G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models)
 - [Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments)
+- [Quantitative epistasis](https://github.com/sriramlab/SUMMIT/wiki/Epistasis)
 - [Cross-trait response models](https://github.com/sriramlab/SUMMIT/wiki/Cross-trait-analysis)
 - [Binary traits and PCGC](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC)
 - [Polygenic scores](https://github.com/sriramlab/SUMMIT/wiki/Polygenic-scores)

@@ -26,6 +26,7 @@ results go to `example/out/`.
 | Many traits or annotation models | [Batch analyses](https://github.com/sriramlab/SUMMIT/wiki/Batch-analyses) |
 | One environment, including heterogeneous residual variance | [G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models) |
 | Joint continuous and categorical environments | [Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments) |
+| Supplied epistasis targets and backgrounds | [Quantitative epistasis](https://github.com/sriramlab/SUMMIT/wiki/Epistasis) |
 | Shared genetic responses across traits | [Cross-trait response models](https://github.com/sriramlab/SUMMIT/wiki/Cross-trait-analysis) |
 | Binary traits with case–control ascertainment | [Binary traits and PCGC](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC) |
 | Context-dependent genetic prediction | [Polygenic scores](https://github.com/sriramlab/SUMMIT/wiki/Polygenic-scores) |
