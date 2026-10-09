@@ -83,7 +83,7 @@ depend on the disease-risk model and analyzed sample.
 
 Existing combined `.binary.npz` files are accepted through `--h2` alone.
 `--binary-output-format combined` selects that format during preparation.
-See [Generalized G×E PCGC](https://github.com/sriramlab/SUMMIT/blob/main/docs/pcgc_gxe.md#matching-reference-and-summary-files)
+See [Generalized G×E PCGC](https://github.com/sriramlab/SUMMIT/wiki/Generalized-GxE-PCGC#matching-reference-and-summary-files)
 for the compatibility checks and [Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments)
 for the quantitative Python interface.
 

@@ -28,7 +28,7 @@ results go to `example/out/`.
 | Joint continuous and categorical environments | [Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments) |
 | Supplied epistasis targets and backgrounds | [Quantitative epistasis](https://github.com/sriramlab/SUMMIT/wiki/Epistasis) |
 | Shared genetic responses across traits | [Cross-trait response models](https://github.com/sriramlab/SUMMIT/wiki/Cross-trait-analysis) |
-| Binary traits with case–control ascertainment | [Additive PCGC](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC), [generalized G×E PCGC](https://github.com/sriramlab/SUMMIT/blob/main/docs/pcgc_gxe.md) |
+| Binary traits with case–control ascertainment | [Additive PCGC](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC), [generalized G×E PCGC](https://github.com/sriramlab/SUMMIT/wiki/Generalized-GxE-PCGC) |
 | Context-dependent genetic prediction | [Polygenic scores](https://github.com/sriramlab/SUMMIT/wiki/Polygenic-scores) |
 | Python model construction and mathematical details | [PGS API](https://github.com/sriramlab/SUMMIT/wiki/PGS-API), [Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods) |
 | Research extensions | [Contextual Python API](https://github.com/sriramlab/SUMMIT/wiki/Contextual-Python-API) |

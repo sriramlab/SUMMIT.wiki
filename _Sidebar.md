@@ -17,13 +17,16 @@
 - [Quantitative epistasis](https://github.com/sriramlab/SUMMIT/wiki/Epistasis)
 - [Cross-trait response models](https://github.com/sriramlab/SUMMIT/wiki/Cross-trait-analysis)
 - [Binary traits and PCGC](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC)
-- [Generalized G×E PCGC](https://github.com/sriramlab/SUMMIT/blob/main/docs/pcgc_gxe.md)
+- [Generalized G×E PCGC](https://github.com/sriramlab/SUMMIT/wiki/Generalized-GxE-PCGC)
 - [Polygenic scores](https://github.com/sriramlab/SUMMIT/wiki/Polygenic-scores)
+- [Mixture priors](https://github.com/sriramlab/SUMMIT/wiki/Mixture-priors)
 
 **Results and reference**
 
 - [Real-data results](https://github.com/sriramlab/SUMMIT/wiki/Real-data-results)
 - [Benchmarks](https://github.com/sriramlab/SUMMIT/wiki/Benchmarks)
 - [Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods)
+- [PCGC methods](https://github.com/sriramlab/SUMMIT/wiki/PCGC-methods)
+- [Chromosome LD and annotation prediction](https://github.com/sriramlab/SUMMIT/wiki/Chromosome-LD-and-annotation-prediction)
 - [PGS API](https://github.com/sriramlab/SUMMIT/wiki/PGS-API)
 - [Contextual Python API](https://github.com/sriramlab/SUMMIT/wiki/Contextual-Python-API)

@@ -1,7 +1,9 @@
 # PGS Python API
 
 The main entry points are `plan_prediction`, `fit_prediction`, and
-`score_prediction` in `summit.prediction`.
+`score_prediction` in `summit.prediction`. For annotation-dependent priors,
+see [Chromosome LD and annotation prediction](https://github.com/sriramlab/SUMMIT/wiki/Chromosome-LD-and-annotation-prediction);
+for non-Gaussian priors, see [Mixture priors](https://github.com/sriramlab/SUMMIT/wiki/Mixture-priors).
 
 ```python
 from summit.prediction import (
