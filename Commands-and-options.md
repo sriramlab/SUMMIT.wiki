@@ -20,9 +20,10 @@ Quantitative generalized G×E fitting and cross-trait response models use
 Python APIs. See [Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments) and
 [Cross-trait analysis](https://github.com/sriramlab/SUMMIT/wiki/Cross-trait-analysis) for their workflows.
 
-PCGC preparation (`--make-binary-sumstats`) saves both reference LD-score
-moments and trait score moments in one `.binary.npz` file. Pass that file to
-`--h2`; no separate `--ldscores` input is used. [Input files](https://github.com/sriramlab/SUMMIT/wiki/Input-files#files-used-for-inference)
+PCGC preparation (`--make-binary-sumstats`) writes `.binary.sumstats.npz` and
+`.binary.ldscores.npz` files. Fit with `--h2` and `--ldscores`; SUMMIT checks that
+they match. `--binary-output-format combined` retains the older single-file
+output, which is fitted through `--h2` alone. [Input files](https://github.com/sriramlab/SUMMIT/wiki/Input-files#files-used-for-inference)
 compares the formats used by each workflow.
 
 ## Shared controls
