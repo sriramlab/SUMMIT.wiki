@@ -164,7 +164,19 @@ nonnegative weights, and include relevant additive annotations in
 `additive_annotations`. Saved variance summaries use `.epistasis.npz`.
 
 Moment estimates remain signed. Approximate Wald probabilities from a
-variance fit need particular care at the zero-variance boundary. Gaussian
+variance fit need particular care at the zero-variance boundary.
+
+**Variance effects of the target.** With the default `residual_model: iid`,
+the moment equations include same-person terms x_i² y_i². A target that
+changes the phenotypic variance (a variance QTL, including one produced by
+the measurement scale) then inflates the interaction coefficient even without
+any interaction: in simulation a pure noise-variance effect gave false
+positives in 72-100% of replicates. `residual_model: modifier_squares` adds a
+residual component proportional to the squared target modifier, which removes
+the bias when the residual variance is linear in x²; it requires declared
+`components`. The between-person statistics in
+[Scale-free epistasis](https://github.com/sriramlab/SUMMIT/wiki/Epistasis-scale-free) use no same-person terms and
+are not affected. Gaussian
 score and fitted-null procedures are also available through
 `summit.epistasis.score` and `summit.epistasis.inference_workflow`, with their
 stated covariance assumptions.
@@ -176,6 +188,60 @@ information. Correct multiplicity across all tested targets, backgrounds,
 traits, and follow-up families.
 
 ## Computation
+
+Joint finite-panel Python callers can run
+`conditional_score_memory_plan(training, complete, feature_count=p,
+training_fixed_count=k0, confirmation_fixed_count=k1, mean_tangents=True)`
+before expensive covariance estimation. Its `total_bytes` covers both
+operators, panel inputs, tangent-augmented nuisance projection, and product
+workspaces. Reserve unrelated resident arrays separately. Pass the remaining
+shared allowance as `conditional_score(..., memory_bytes=available_bytes)`.
+Each operator retains its own product/solver cap; those caps may already
+reserve the other operator and must not be mistaken for the shared allowance.
+Omitting the argument preserves the conservative smaller-cap default.
+
+### Continuous phenotype-scale test
+
+`scale-test` tests whether some Box--Cox power in a declared continuous
+interval makes the supplied interaction coefficients zero. Each transformed
+outcome is jointly refitted with all nuisance and interaction terms, using
+HC3 covariance. The same power applies to every feature in an omnibus test.
+This tests a specified scale family, not arbitrary monotone invariance or
+biological causality. Independent-individual and finite-mean inference
+assumptions remain; leverage/support flags are not overridden.
+
+Save an NPZ with aligned arrays `features` (N by p), `fixed_effects` (N by k),
+and `phenotype` (N positive raw measurements). Include an intercept and the
+declared additive/dominance adjustment in `fixed_effects`. Freeze feature
+selection/learning outside the analyzed outcomes. Then run:
+
+```bash
+python -m summit.epistasis.cli scale-test arrays.npz --out scale.json \
+  --lambda-min -2 --lambda-max 2 --alpha 0.000625 \
+  --max-evaluations 257 --num-threads 4 --memory-gib 32
+```
+
+The example alpha is .05/80; choose the multiplicity family before testing.
+Optional `--groups groups.json` supplies a mapping of test names to zero-based
+feature indices. Every group is conditional on the other supplied features.
+The default tests all features jointly. Transform raw measurements before
+adjustment, never previously residualized outcomes. Positive changes of units
+leave the test unchanged; adding a constant changes the Box--Cox family.
+
+The result bounds `sup_lambda p_lambda`. `p_sup_lower` is the largest sampled
+p and is **not** sufficient to reject the composite null. `p_upper` includes
+Taylor remainder bounds between evaluated powers. A rejection requires
+`p_upper < alpha`; unresolved searches retain a conservative bound. Finding
+a compatible power means failure to reject, not proof of latent additivity.
+The bounds use float64 numerical slack, not formal interval arithmetic.
+
+Python callers can reuse `prepare_robust_nuisance` across panels,
+`prepare_robust_geometry` across transformations, and `boxcox_scale_test`
+from `summit.epistasis.scale`. The command uses the existing protected native
+NN/TN products. No genome traversal or sample-square covariance is needed
+when the finite features already exist.
+
+### Resources and data
 
 Preparation uses SUMMIT's genotype readers and matrix operations. Larger
 backgrounds use streamed products and randomized reference summaries.
