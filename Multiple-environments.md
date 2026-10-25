@@ -91,23 +91,63 @@ fit = fit_generalized_gxe_variant_model_v1(reference, trait, trait_selector="tra
 ```
 
 Use a trait name saved in the summary. The fitter checks compatibility and
-uses the saved SNP-block definitions for its jackknife. A reference can be
+uses the saved SNP-block definitions for its jackknife.
+
+Standard errors add the between-block signal covariance to the SNP-block
+jackknife by default ([Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods#between-block-signal-covariance)).
+The jackknife alone understates the variance of G–G×E covariances
+(amplification), increasingly so at higher heritability. The term is computed
+from the reference's block LD scalars and the trait's context second and fourth
+moments, which current trait summaries record. `fit.raw_standard_errors` and
+`fit.raw_covariance` include it; `fit.raw_jackknife_covariance`,
+`fit.raw_crossblock_covariance` and `fit.raw_jackknife_standard_errors` keep the
+parts, and `fit.manifest["uncertainty"]` records the method. Pass
+`standard_errors="jackknife"` to use the jackknife alone. For a derived quantity
+`f`, `summit.context.crossblock_signal.derived_variance(f, fit.raw_coefficients,
+fit.raw_loo_coefficients, fit.raw_crossblock_covariance)` returns its jackknife
+and added variances. A reference can be
 reused across traits with compatible samples, scaling, contexts, and fixed
 effects. [PCGC preparation](https://github.com/sriramlab/SUMMIT/wiki/Generalized-GxE-PCGC) also saves separate reference and
 trait files, using `.binary.ldscores.npz` and `.binary.sumstats.npz`. Its fitter
 requires the reference identified by the trait summary.
 
+## Transferring the reference to the trait's people
+
+A fit transfers the reference Gram to the trait's sample. Both its same-person
+and its different-person parts depend on the contexts of the people actually
+measured, so both are formed for the trait's own people
+([Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods#reference-transfer-and-fitting)). Trait summaries record
+the study's context second and fourth moments. References record the
+reference's when the basis is supplied, which `scripts/generalized_gxe/workflow.py`
+does; the per-block LD scalars come from arrays every reference already has.
+
+| Reference | Same-person part | Different-person part |
+|---|---|---|
+| `summary` with moments | fourth-moment difference | composition corrected |
+| `composable` with moments, `study_rows=rows` | exact own rows | composition corrected |
+| written before second moments existed (4757960) | as above | legacy scaling, with a warning |
+| written before fourth moments existed | legacy scaling, with a warning | legacy scaling, with a warning |
+
+`rows` are the trait's people as indices into the reference sample, e.g.
+`fit_generalized_gxe_variant_model_v1(reference, trait, study_rows=rows)`.
+The legacy terms are biased when missingness depends on the contexts.
+`fit.manifest` records `same_person_transport` and `different_person_transport`.
+
 ## Reusing annotation columns
 
-Default `summary` output stores the reference summaries needed for fitting.
-Optional `composable` output also retains annotations, directional panels,
-and sample-aligned component diagonals. **Keep composable files in protected
-storage when the input is participant data.**
+Default `summary` output stores the reference summaries needed for fitting,
+including the same-person matrix and the reference context second and fourth
+moments. All are sums over people. Optional `composable` output also retains
+annotations, directional panels, and sample-aligned component diagonals, which
+give the exact own-row term. **Keep composable files in protected storage when
+the input is participant data.**
 
 `compose_generalized_gxe_variant_references_v1` combines compatible annotation
 columns without reading genotypes again. It requires the same ordered samples,
 variants, context definitions, and scaling. Verify those inputs from the
 original reference records; equal dimensions do not establish equivalence.
+The composed reference keeps the context moments when every source carries
+them.
 
 ## Reading a joint fit
 

@@ -48,10 +48,18 @@ the file maximum. SUMMIT accounts for these differences in its null moments
 and regression weights. For rg, see the sample-overlap assumptions in
 [Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods).
 
-Optional `COV_RANK` or `P_EFF` gives the number of non-intercept GWAS covariates;
-`--cov-rank` overrides it. The rg calculation uses this metadata. The current
-h² calculation uses a covariate-rank value of zero, including when h² supplies
-the denominator for rg. [Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods) explains the calculation.
+Optional `REL_M` gives each SNP's related-pair HE moment for a GWAS that
+includes relatives; h² subtracts it. It is computed from individual-level data
+by `summit relatives`, and rg additionally needs `--rel-m12`. See
+[Related individuals](https://github.com/sriramlab/SUMMIT/wiki/Related-individuals).
+
+Optional `COV_RANK` or `P_EFF` gives the number of GWAS covariates other than
+the intercept, counting each indicator column of a categorical covariate;
+`--cov-rank` overrides it. For linearly independent covariates this count is
+their rank. h² and rg then reproduce HE regression on the GWAS sample
+exactly. Without it the value is 0, and h² reads about `(n - p - 1)/(n - 1)` of
+the exact value for p covariates, which matters only when p is not small
+relative to n. [Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods) explains the calculation.
 
 PCGC uses moments prepared from individual binary outcomes and genotypes.
 The [PCGC guide](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC) describes its sample table,
@@ -89,8 +97,14 @@ for the quantitative Python interface.
 
 ## LD scores and annotations
 
-LD-score files begin with `CHR SNP BP`, optionally `CM`, followed by LD-score
-columns. An annotation file contains either:
+LD-score files begin with `CHR SNP BP`, optionally `CM`, then an optional
+`V` column, the LD-score columns, and optional `LD_REL_<column>` columns. V
+marks LD scores that weight each SNP by its share of variance left after
+covariate adjustment ([LD scores](https://github.com/sriramlab/SUMMIT/wiki/LD-scores#covariates-and-snp-variance-weights)). LD_REL holds the
+related pairs' share of each LD score ([Related individuals](https://github.com/sriramlab/SUMMIT/wiki/Related-individuals#ld-scores)).
+Files without these columns are fitted as before. `V` and names beginning with
+`LD_REL` are reserved and cannot be annotation names. An annotation file
+contains either:
 
 - `CHR BP SNP`, optional `CM`, and named annotation columns; or
 - a numeric matrix with one row per input SNP, optionally headed by column names.

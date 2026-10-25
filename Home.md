@@ -23,11 +23,13 @@ results go to `example/out/`.
 |---|---|
 | Genome-wide or windowed LD scores | [LD scores](https://github.com/sriramlab/SUMMIT/wiki/LD-scores) |
 | Total or partitioned h² and rg | [Heritability and genetic correlation](https://github.com/sriramlab/SUMMIT/wiki/Heritability-and-genetic-correlation) |
+| h² and rg keeping related individuals | [Related individuals](https://github.com/sriramlab/SUMMIT/wiki/Related-individuals) |
 | Many traits or annotation models | [Batch analyses](https://github.com/sriramlab/SUMMIT/wiki/Batch-analyses) |
 | One environment, including heterogeneous residual variance | [G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models) |
 | Joint continuous and categorical environments | [Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments) |
 | Supplied epistasis targets and backgrounds | [Quantitative epistasis](https://github.com/sriramlab/SUMMIT/wiki/Epistasis) |
 | Shared genetic responses across traits | [Cross-trait response models](https://github.com/sriramlab/SUMMIT/wiki/Cross-trait-analysis) |
+| Context-dependent covariance involving binary traits | [Generalized cross-trait PCGC](https://github.com/sriramlab/SUMMIT/wiki/Generalized-cross-trait-PCGC) |
 | Binary traits with case–control ascertainment | [Additive PCGC](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC), [generalized G×E PCGC](https://github.com/sriramlab/SUMMIT/wiki/Generalized-GxE-PCGC) |
 | Context-dependent genetic prediction | [Polygenic scores](https://github.com/sriramlab/SUMMIT/wiki/Polygenic-scores) |
 | Python model construction and mathematical details | [PGS API](https://github.com/sriramlab/SUMMIT/wiki/PGS-API), [Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods) |

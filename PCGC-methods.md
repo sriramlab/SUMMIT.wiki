@@ -4,6 +4,8 @@ PCGC estimates liability-scale genetic variance from case–control data.
 This page describes additive PCGC. For inputs and commands, see
 [Binary traits and PCGC](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC); for context-dependent
 SNP effects, see [Generalized G×E PCGC](https://github.com/sriramlab/SUMMIT/wiki/Generalized-GxE-PCGC).
+For distinct trait bases and quantitative projections, see
+[Generalized cross-trait PCGC](https://github.com/sriramlab/SUMMIT/wiki/Generalized-cross-trait-PCGC).
 
 ## Risk adjustment and estimating equations
 
@@ -48,6 +50,10 @@ independent-covariate liability model. Supplied-risk input can include known
 population `V_cov`; otherwise the variance of the risk predictor is estimated
 with inverse-ascertainment weights. Outputs retain the scale and risk metadata.
 The jackknife does not refit risks or capture uncertain external prevalence.
+It also omits covariance between SNP blocks through the same participants,
+which can make its SEs too small for rare diseases with large ĥ·N/M (or too
+large in other designs); see
+[Binary traits and PCGC](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC#standard-errors-and-interpretation).
 
 ## Methods
 

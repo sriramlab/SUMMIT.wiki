@@ -12,7 +12,7 @@ genetic responses, use the [cross-trait research API](https://github.com/sriraml
 
 ```bash
 summit --h2 trait.sumstats.gz --ldscores reference.gw.ldscore.gz \
-  --out results/trait --njack chr --num-threads 4
+  --out results/trait --num-threads 4
 ```
 
 For partitioned heritability, add `--annot annotations.tsv` and use the
@@ -22,6 +22,21 @@ or chromosome-split paths.
 Results are written to `<out>.results.tsv` and `<out>.log`. The table includes
 component estimates, standard errors, and enrichment where applicable.
 
+For a GWAS that includes related individuals, add the related-pair moments
+described in [Related individuals](https://github.com/sriramlab/SUMMIT/wiki/Related-individuals) instead of pruning
+to an unrelated set.
+
+When the LD-score file has a `V` column, written by an LD-score run with
+covariates ([LD scores](https://github.com/sriramlab/SUMMIT/wiki/LD-scores#covariates-and-snp-variance-weights)),
+`--h2` and `--rg` fit the GRM of the standardized genotypes with the covariates
+as fixed effects, as GCTA and RHE-mc do. h², per-bin h², enrichment and rg then
+refer to that model, and the log reports `SNP-variance weights: on`. Files
+without V are fitted as before. With `--snp-var-weights-off`, `--h2` and `--rg`
+stop with an error on a file with V, because its LD scores are valid only with
+the weights. Recompute the LD scores with `--snp-var-weights-off` for an
+ordinary file. Files with V do not yet support `--weight-mode ldsc`,
+`--adjust-delta`, `--rg-se-method robust` or `kmoments`, or `--rg-manifest-fast`.
+
 ## Genetic correlation
 
 For studies with no overlapping participants:
@@ -29,7 +44,7 @@ For studies with no overlapping participants:
 ```bash
 summit --rg trait1.sumstats.gz,trait2.sumstats.gz \
   --ldscores reference.gw.ldscore.gz --overlap-covariance-rg 0 \
-  --out results/trait1.trait2 --njack chr
+  --out results/trait1.trait2
 ```
 
 For overlapping studies, either supply `--overlap-covariance-rg` or let SUMMIT
@@ -53,7 +68,7 @@ regression LD score:
 ```bash
 summit --rg trait1.sumstats.gz,trait2.sumstats.gz \
   --ldscores partitioned.gw.ldscore.gz --annot annotations.tsv \
-  --ldscores-reg total.gw.ldscore.gz --out results/pair --njack chr
+  --ldscores-reg total.gw.ldscore.gz --out results/pair
 ```
 
 For disjoint annotations, partition LD scores can be summed to obtain total LD.
@@ -71,7 +86,14 @@ because their strand is ambiguous.
 
 ## Standard errors and filtering
 
-`--njack chr` deletes one chromosome at a time. An integer requests SNP blocks.
+The default jackknife deletes one of 200 contiguous SNP blocks at a time; an
+integer sets another block count and `--njack chr` deletes chromosomes. With 200
+blocks the SE is far less variable than with 22 chromosomes. In recently
+admixed cohorts, long-range admixture LD links neighboring blocks on a
+chromosome and block-jackknife SEs can be too small; chromosome deletion is
+less affected. For confidence intervals and tests, use t quantiles with B - 1
+degrees of freedom for B jackknife blocks: 1.97 instead of 1.96 for 200 blocks,
+and 2.08 for 22 chromosomes, including `--njack chr:d`.
 The default jackknife supports varying per-SNP N. The optional
 `--rg-se-method kmoments` and full SCORE normal-equation export require
 constant per-SNP sample sizes because they assume one shared sample matrix.

@@ -9,12 +9,14 @@ as `summit pgs fit`.
 |---|---|
 | Genome-wide or windowed LD scores | `summit --geno ...` |
 | Heritability or genetic correlation | `summit --h2 ...` or `summit --rg ...` |
+| Related-pair moments for h²/rg with relatives | `summit relatives {moments,append,cross-m12}` |
 | Additive and generalized G×E PCGC | `summit --binary-method pcgc ...` |
+| Generalized cross-trait PCGC | `summit pcgc-cross {prepare,fit}` |
 | One-environment G×E | `summit --geno ... --env ...`, `--gxe-score-reference`, `--gxe-fit`, or `--gxe-fit-batch` |
 | Polygenic scores | `summit pgs {plan,fit,score,scale,inspect}` |
 | Generalized G×E reference planning and inspection | `summit reference {plan,inspect}` |
 | Cross-trait reference Z moments | `summit reference zpass` |
-| Quantitative epistasis | `summit epistasis {make-inputs,train-direction,prepare,prepare-traits,fit,combine,followup}` |
+| Quantitative epistasis | `summit epistasis {make-inputs,train-direction,prepare,prepare-traits,fit,combine,followup,scale-free}` |
 
 Quantitative generalized G×E fitting and cross-trait response models use
 Python APIs. See [Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments) and
@@ -25,6 +27,10 @@ PCGC preparation (`--make-binary-sumstats`) writes `.binary.sumstats.npz` and
 they match. `--binary-output-format combined` retains the older single-file
 output, which is fitted through `--h2` alone. [Input files](https://github.com/sriramlab/SUMMIT/wiki/Input-files#files-used-for-inference)
 compares the formats used by each workflow.
+
+[Generalized cross-trait PCGC](https://github.com/sriramlab/SUMMIT/wiki/Generalized-cross-trait-PCGC) writes matched
+`.cross.ldscores.npz` and `.cross.sumstats.npz` files. Its selection assumptions
+and experimental joint uncertainty are described in that guide.
 
 ## Shared controls
 
@@ -39,6 +45,8 @@ compares the formats used by each workflow.
 | `--num-threads` | Compute thread count |
 | `--memory-gib` | Working-memory budget in GiB |
 | `--njack` | Jackknife block count or scheme |
+| `--snp-var-weights-off` | LD scores without the `V` column; h²/rg refuse `V` files |
+| `--relative-pairs` | Add `LD_REL_<column>` for related pairs in the LD sample |
 
 Use complete option names. `--block-size` controls computation; `--njack`
 controls uncertainty estimation. Windowed LD scores do not use random vectors.
@@ -54,9 +62,16 @@ finite-vector estimate.
 | Generalized reference plan | Required | — | 4,096 | Required |
 | Reference Z moments | — | — | 128 | — |
 
-Binary inference uses 200 contiguous SNP blocks by default. HE/LDSC uses
-chromosome deletion (`--njack chr`). Input formats and method-specific
+h², rg and binary inference use 200 contiguous SNP blocks by default;
+`--njack chr` deletes one chromosome at a time instead. One-environment G×E
+fits default to chromosome deletion. Input formats and method-specific
 settings are described in the individual analysis guides.
+
+For binary G×E PCGC, `--binary-crossblock-blocks N` at preparation (opt-in,
+for large N/M) records the participant rows that correct the SNP-block
+jackknife for covariance between blocks through the same participants. Fit
+with the same block count: omit `--njack` to use the prepared blocks. See
+[Generalized G×E PCGC](https://github.com/sriramlab/SUMMIT/wiki/Generalized-GxE-PCGC#standard-errors).
 
 ## Memory
 

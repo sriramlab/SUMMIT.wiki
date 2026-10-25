@@ -11,6 +11,7 @@
 
 - [LD scores](https://github.com/sriramlab/SUMMIT/wiki/LD-scores)
 - [h² and rg](https://github.com/sriramlab/SUMMIT/wiki/Heritability-and-genetic-correlation)
+- [Related individuals](https://github.com/sriramlab/SUMMIT/wiki/Related-individuals)
 - [Batch analyses](https://github.com/sriramlab/SUMMIT/wiki/Batch-analyses)
 - [G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models)
 - [Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments)
@@ -19,6 +20,7 @@
 - [Cross-trait response models](https://github.com/sriramlab/SUMMIT/wiki/Cross-trait-analysis)
 - [Binary traits and PCGC](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC)
 - [Generalized G×E PCGC](https://github.com/sriramlab/SUMMIT/wiki/Generalized-GxE-PCGC)
+- [Generalized cross-trait PCGC](https://github.com/sriramlab/SUMMIT/wiki/Generalized-cross-trait-PCGC)
 - [Polygenic scores](https://github.com/sriramlab/SUMMIT/wiki/Polygenic-scores)
 - [Mixture priors](https://github.com/sriramlab/SUMMIT/wiki/Mixture-priors)
 
