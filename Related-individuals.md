@@ -90,8 +90,9 @@ sample, and `append` and `cross-m12` accept the file in place of the
 per-phenotype tables.
 
 Add `--cross` to write `results/relmoments.rel_m12.tsv`, the cross-trait value
-`REL_M12` for every pair of phenotypes with the same complete-case samples
-(see [Genetic correlation](#genetic-correlation)).
+`REL_M12` for every pair of phenotypes
+(see [Genetic correlation](#genetic-correlation)). With `--per-snp` it covers
+only pairs with the same complete-case sample.
 When the LD scores are computed in the study itself, the LD-score step adds the
 relatives' share (see [LD scores](#ld-scores)).
 
@@ -170,6 +171,76 @@ A mean shift with inbreeding (inbreeding depression) is handled by adding an
 inbreeding coefficient to the covariates of the GWAS, `moments` and the LD
 scores.
 
+The `--inbreeding` values are one number per phenotype (and class), which gives
+exact point estimates but leaves the deleted block's diagonal terms in every
+jackknife replicate. In UK Biobank cohorts the jackknife SE was within 1% of the
+exact replicate-wise SE with 8 MAF-LD bins and 200 blocks, and within 4% with
+chromosomes, and it erred on the conservative side.
+
+## Long-range LD correction of standard errors
+
+The block jackknife sees the covariance of the moments within each block but
+not the covariance between blocks. In admixed and other structured samples that
+covariance comes from long-range LD and from the self-pair terms, whose `K_ii`
+tracks ancestry on every chromosome, so the jackknife SE is too small.
+`--long-range-se` adds it back. It needs the share of the LD-score mass that
+comes from SNP pairs in different blocks, which `summit relatives longrange`
+computes from the GWAS genotypes:
+
+```bash
+summit relatives longrange --geno study --covar covariates.txt --pairs pairs.tsv \
+  --kinship-col RELATEDNESS --kinship-min 0.0442 --annot mafld8.annot --out results/longrange
+summit --h2 study.with_rel_m.tsv --ldscores study.gw.ldscore.gz --annot mafld8.annot \
+  --long-range-se results/longrange --out results/h2
+```
+
+The variance is then
+
+    Var = V_jk / (1 - rho_s - rho_l (1 + 2 h2)) + 4 h2^2 (1 - sum f^2) / n
+
+`rho_s` is the part of the between-block share carried by the self-pair terms
+and `rho_l` the rest, which comes from long-range LD. Long-range LD also links
+the blocks' genetic-signal terms, hence the factor `1 + 2 h2`. The second term
+is the variance of products of different blocks' genetic values, which the
+jackknife misses even in homogeneous samples; `f` are the blocks' shares of the
+SNPs and `n` is the sample size. Fits with the `moments --inbreeding` values
+have no self-pair part. Negative shares are set to 0, so the corrected SE is
+never below the jackknife SE.
+
+`longrange` writes bin-by-bin sums, with and without self-pairs, for the
+chromosome design and for 200 blocks (`--nblocks`), so one file serves
+`--njack 200` and `--njack chr`. Run it on the GWAS samples with the GWAS
+covariates and the fit's annotation. The results table then has `h2_se`
+(corrected), `h2_se_jk`, `jk_factor` and `long_range_rho`. The pass holds the
+projected genotypes in memory (4 bytes per sample and SNP). With 8 MAF-LD bins
+and 100 probes it took 1.5 to 6.5 minutes on 16 cores for 3,400 to 12,000
+people and 0.4 to 1 million SNPs.
+
+In UK Biobank cohorts the corrected SE was 0.98 to 1.02 times the exact
+rescaled SE with 8 MAF-LD bins, and 1.00 to 1.19 times with one component,
+against 0.89 to 1.00 for the jackknife alone. At h² of 0.25 and 200 blocks the
+correction raised the SE by about 1% in white British participants, 5% to 11%
+in South Asian participants, 5% to 7% in African-European admixed participants
+and 5% in a wider African-ancestry group.
+
+`--rg` takes the same option. Each trait's h² SE is corrected as above. For the
+genetic covariance, `1 + 2 h2` becomes
+
+    m12 = (w1 + 2 w2 + 3 w3) / (w1 + w2 + w3)
+
+with `w1 = (1 - h1)(1 - h2) + (c - g)^2`, `w2 = h1 (1 - h2) + h2 (1 - h1) + 2 g (c - g)`
+and `w3 = h1 h2 + g^2`, where `g` is the genetic covariance and `c` the
+overlapping covariance in HE scale, and the second term becomes
+`2 w3 (1 - sum f^2) / n`. The ratio of the corrected to the jackknife variance of
+the genetic covariance is applied to rg. Only the totals change; per-bin SEs are
+the jackknife SEs, and the log lists the jackknife SEs of the totals. In the same
+cohorts the rg SE was 0.99 to 1.03 times the exact rescaled SE with 8 MAF-LD bins.
+
+`--jk-traces`, with the traces of `summit relatives traces`, computes the exact
+rescaling `SE_jk * sqrt(AV / E[V_jk])` from the traces of every pair of blocks.
+The traces are much larger and tied to the SNP set; use them to check the
+correction.
+
 ## LD scores
 
 | LD scores | Use when | Extra step |
@@ -232,9 +303,22 @@ or a per-SNP file from `--per-snp --cross`. SUMMIT
 requires `REL_M` in both files and `--rel-m12`. With only some of them,
 the pairs would be removed from some estimating equations and kept in others. With
 in-sample LD scores that carry LD_REL, the same file serves h² and rg.
-`REL_M12` exists only for phenotypes with identical complete-case samples.
+Two phenotypes measured in different complete-case samples are each projected
+and normalized in their own sample, as in their GWAS. `REL_M12` then sums over
+related pairs with one member in each sample, and its weights are
+`sqrt(V_a V_b)`. The same genotype pass computes it for every pair of phenotypes.
+Its cost grows with the square of the number of phenotypes times the number of
+related pairs: in the EUR cohort below (40 phenotypes in 33 complete-case samples,
+4,216 pairs) the pass took 35 minutes on 16 cores. For these pairs `--inbreeding`
+writes no `REL_S12`.
 The sample-overlap covariance describes each person's own two phenotypes and
-needs no change. rg manifests do not accept `REL_M`.
+needs no change.
+
+In rg manifest mode, give each pair's `--rel-m12` file or value in an optional
+`rel_m12` column. `--long-range-se` applies to every pair, and the results table
+then also has the jackknife SEs (`rg_total_se_jk` and the others), `jk_factor_rg`
+and `long_range_rho`. `--rg-manifest-fast` accepts neither `REL_M` nor these
+options.
 
 ## Simulations
 
