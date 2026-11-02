@@ -24,6 +24,7 @@ results go to `example/out/`.
 | Genome-wide or windowed LD scores | [LD scores](https://github.com/sriramlab/SUMMIT/wiki/LD-scores) |
 | Total or partitioned h² and rg | [Heritability and genetic correlation](https://github.com/sriramlab/SUMMIT/wiki/Heritability-and-genetic-correlation) |
 | h² and rg keeping related individuals | [Related individuals](https://github.com/sriramlab/SUMMIT/wiki/Related-individuals) |
+| SNP and local-ancestry heritability in admixed samples | [Local ancestry](https://github.com/sriramlab/SUMMIT/wiki/Local-ancestry) |
 | Many traits or annotation models | [Batch analyses](https://github.com/sriramlab/SUMMIT/wiki/Batch-analyses) |
 | One environment, including heterogeneous residual variance | [G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models) |
 | Joint continuous and categorical environments | [Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments) |
