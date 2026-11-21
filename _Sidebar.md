@@ -14,6 +14,7 @@
 - [Related individuals](https://github.com/sriramlab/SUMMIT/wiki/Related-individuals)
 - [Local ancestry](https://github.com/sriramlab/SUMMIT/wiki/Local-ancestry)
 - [Admixed cohorts without in-sample LD (SUMMIT-MIX)](https://github.com/sriramlab/SUMMIT/wiki/Admixed-cohorts-without-in-sample-LD)
+  - [SUMMIT-MIX details](https://github.com/sriramlab/SUMMIT/wiki/SUMMIT-MIX-details)
 - [Batch analyses](https://github.com/sriramlab/SUMMIT/wiki/Batch-analyses)
 - [G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models)
 - [Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments)
