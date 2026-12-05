@@ -55,7 +55,8 @@ by `summit relatives`, and rg additionally needs `--rel-m12`. See
 
 Optional `COV_RANK` or `P_EFF` gives the number of GWAS covariates other than
 the intercept, counting each indicator column of a categorical covariate;
-`--cov-rank` overrides it. For linearly independent covariates this count is
+`--cov-rank` overrides it (one value for every file, or one per file in the
+order of the files). For linearly independent covariates this count is
 their rank. h² and rg then reproduce HE regression on the GWAS sample
 exactly. Without it the value is 0, and h² reads about `(n - p - 1)/(n - 1)` of
 the exact value for p covariates, which matters only when p is not small
@@ -114,8 +115,9 @@ contains either:
   named annotation columns; or
 - a numeric matrix with one row per input SNP, optionally headed by column names.
 
-Row order must match the genotype or LD-score SNP order. Omit `--annot` for a
-single-component model. Disjoint bins and overlapping annotations have different
+Row order must match the genotype or LD-score SNP order. Annotation values must
+be finite and non-negative; the LD-score commands refuse negative values. Omit
+`--annot` for a single-component model. Disjoint bins and overlapping annotations have different
 interpretations; see [Heritability and genetic correlation](https://github.com/sriramlab/SUMMIT/wiki/Heritability-and-genetic-correlation).
 
 For chromosome-split h²/rg files, `@` expands to chromosomes 1–22, for example

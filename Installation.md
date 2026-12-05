@@ -2,7 +2,7 @@
 
 ## Requirements
 
-SUMMIT supports Linux and macOS. It requires Python 3.10 or newer,
+SUMMIT supports Linux and macOS. It requires Python 3.11 or newer,
 a C++17 compiler, OpenMP, and BLAS/LAPACK. Conda installs the numerical libraries
 and Python packages listed in `environment.yml`; install a compiler separately
 if one is unavailable on your system.
@@ -53,13 +53,17 @@ CMAKE_ARGS=-DBLA_VENDOR=OpenBLAS python -m pip install .
 Verify the commands:
 
 ```bash
+summit --version
 summit --help
 summit pgs --help
 summit reference --help
 ```
 
-The distribution is currently named `gwldcore`; its Python package and main
+The distribution is named `summit-genetics`; its Python package and main
 command are named `summit`. A normal install compiles the native modules.
+Versions before 1.0.0 were installed under the name `gwldcore`. To update such
+an installation, run `python -m pip uninstall gwldcore` first: pip does not
+replace a package installed under another name.
 
 ## Tested environments and hardware
 
