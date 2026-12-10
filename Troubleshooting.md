@@ -31,7 +31,7 @@ CMAKE_ARGS=-DBLA_VENDOR=OpenBLAS python -m pip install --no-cache-dir .
 Both header paths should exist before rebuilding. OpenBLAS 0.3.31 or newer is
 required by native G×E; updating only the runtime or reinstalling with pip does
 not supply the missing development package. The environment file used in the
-[standard installation](https://github.com/sriramlab/SUMMIT/wiki/Installation#standard-installation) supplies the
+[source installation](https://github.com/sriramlab/SUMMIT/wiki/Installation#install-from-source) supplies the
 headers and selects OpenBLAS for NumPy.
 
 ## macOS: OpenMP is missing
