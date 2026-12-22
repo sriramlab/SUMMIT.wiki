@@ -1,165 +1,617 @@
 # Multiple environments
 
-For a quantitative trait, a joint model estimates a covariance matrix of SNP
-effects across a context basis. For example, `[1, exposure1, exposure2]` includes
-baseline effects, each environmental response, and their covariances. Contexts
-can be continuous, categorical, or a specified combination.
+This page shows how to run [SUMMIT-GxE](https://github.com/sriramlab/SUMMIT/wiki/GxE-models#summit-gxe-many-exposures),
+the joint G×E model of several contexts for a quantitative trait. The contexts
+are called exposures below. [G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models#summit-gxe-many-exposures)
+states the model and defines Ω, the amplification `a`, the effect
+heterogeneity `S` and the G×E heritability. This page covers the input
+tables, the saved files, the outputs and their standard errors, traits
+measured in some of the reference's people and the reading of a fitted Ω.
+Exposures can be continuous or categorical, and
+[Contextual Python API](https://github.com/sriramlab/SUMMIT/wiki/Contextual-Python-API#context-coding) describes
+the coding of categorical contexts. No command fits the quantitative joint
+model.
 
-The [cross-trait extension](https://github.com/sriramlab/SUMMIT/wiki/Cross-trait-analysis) estimates the corresponding
-covariance between two traits, with separate sample masks and overlap handling.
+For binary traits, `summit fit binary gxe` fits several contexts on the
+liability scale from the command line
+([Generalized G×E PCGC](https://github.com/sriramlab/SUMMIT/wiki/Generalized-GxE-PCGC), experimental). The
+[cross-trait response models](https://github.com/sriramlab/SUMMIT/wiki/Cross-trait-analysis) estimate the
+covariance of these effects between two traits measured in sets of people that
+may overlap. [Chromosome LD and annotation
+prediction](https://github.com/sriramlab/SUMMIT/wiki/Chromosome-LD-and-annotation-prediction) describes the
+chromosome estimator, which computes LD within chromosomes.
 
-For binary disease outcomes, use the [generalized PCGC path](https://github.com/sriramlab/SUMMIT/wiki/Generalized-GxE-PCGC).
-The PCGC command estimates the same types of effect covariance on a declared
-liability scale, accounting for disease risks and case–control sampling.
-It prepares its own reference and trait moments.
+## Running SUMMIT-GxE
 
-For quantitative analyses split across chromosomes, see
-[Chromosome LD and annotation prediction](https://github.com/sriramlab/SUMMIT/wiki/Chromosome-LD-and-annotation-prediction).
-
-## Workflow
-
-1. Fit the context coding on the reference cohort: continuous centers/scales,
-   categorical levels, and any retained basis transformation.
-2. Specify fixed effects, SNP annotations, and one genotype scaling rule.
-3. Estimate generalized per-SNP reference LD scores.
-4. Compute study trait summaries with the same variant and context definitions.
-5. Fit genetic and residual components; use post-hoc SNP blocks for standard errors.
-
-The reference estimator reads genotypes twice. It uses one genotype scale
-across all context columns. The context-dependent features are
-`P diag(phi_q) G`, where P removes fixed effects.
-
-This estimator has a Python interface. The command below plans
-resources and inspects results; it does not yet provide a general fit-spec CLI.
-The native reference executor requires BED and supports protected OpenBLAS on
-Linux and macOS, or private BLIS on Linux; see [Installation](https://github.com/sriramlab/SUMMIT/wiki/Installation).
-
-## Plan resources
+`summit reference plan` sizes the reference step without reading genotypes.
+Its `--nvecs` is the `probes` argument of `run_reference` below, and its
+`--memory-gib` is the `memory_bytes` budget in GiB. It takes `--num-threads`
+in place of `--threads`. `--basis` counts the basis columns with the
+intercept, and nine exposures therefore give 10. For nine exposures and four
+[SNP classes](#snp-classes) in 300,000 people and 450,000 SNPs, the following
+command prints the plan as JSON.
 
 ```bash
-summit reference plan \
-  --samples 10000 --variants 100000 --basis 3 --annotations 2 --nvecs 128 \
-  --memory-gib 8 --genotype-format bed --num-threads 4 \
-  --block-size 1024 --rhs-tile-columns 36 --rhs-policy tiled
+summit reference plan --samples 300000 --variants 450000 --basis 10 \
+  --annotations 4 --nvecs 128 --memory-gib 64 --genotype-format bed \
+  --num-threads 8
 ```
 
-Planning reads no genotypes. More basis columns increase the number of genetic
-components as `Q*(Q+1)/2`; this can increase computation substantially.
+Its `work_plan` gives the expected peak memory (`peak_resident_bytes`), which
+the plan keeps within the budget, and the size of the written reference
+(`output_size_bytes`). The fit uses the per-SNP directional LD scores only
+through their sums within the jackknife blocks. By default the reference step
+adds each SNP's scores to the sums of its block as it computes them and never
+holds the per-SNP scores, so the reference takes about 77 MB in this case
+(200 blocks, set with `--njack`) and the plan peaks at about 37 GB.
+`--per-variant-panel` keeps the per-SNP scores as well, about 44 GB for one
+value per SNP, pair of basis columns and component, and raises the peak to
+about 69 GB. Keep them for [composable
+references](#reusing-annotation-columns), which always store them, or when a
+later analysis reads the per-SNP scores themselves. `--omit-per-variant-panel`,
+which earlier versions needed to leave them out, is still accepted and changes
+nothing.
 
-## Synthetic reference example
+The largest product of the reference step, of the genotypes with the random
+vectors, runs in single precision by default, over blocks of people
+(`--target-person-chunk`, default 16,384) whose results are summed in double
+precision. A checksum checks every block, and a column that fails it is
+computed again in double precision. With the same random vectors, the fitted
+coefficients and their standard errors differ from a double-precision build by
+less than 1e-6 of a standard error, and the step takes about 40% less time.
+`--target-precision fp64` keeps the whole step in double precision. Single
+precision needs the OpenBLAS build of the native module, and other builds run
+in double precision ([Installation](https://github.com/sriramlab/SUMMIT/wiki/Installation#optional-blis-build-linux)).
+`run_reference` takes the same choices as `target_precision` and
+`target_person_chunk`. It also saves the numerators of each random vector
+(`probe_column_diagnostic=True`, the default, or `--probe-column-diagnostic`
+in the plan), from which the fit estimates the error that the random vectors
+add ([Outputs and standard errors](#outputs-and-standard-errors)). They take
+about 50 MB with 128 random vectors.
 
-From the repository root:
+The reference step requires PLINK BED input and the native module described
+in [Installation](https://github.com/sriramlab/SUMMIT/wiki/Installation). The helpers below are in
+`scripts/generalized_gxe/workflow.py`. The installed package does not include
+this file, and the code below runs from the root of a SUMMIT checkout. It
+reads the genotypes `geno/cohort.bed`, `.bim` and `.fam` and three tables,
+`exposures.tsv`, `covariates.tsv` and `phenotypes.tsv`. Each table begins
+with the columns `FID IID`, with FID equal to IID, followed by numeric columns
+without missing values, and covers every person of the FAM file. Prepare the
+inputs as follows.
 
-```bash
-python example/prepare_example_inputs.py
-env BLIS_NUM_THREADS=4 OMP_NUM_THREADS=4 OMP_THREAD_LIMIT=4 \
-  python example/estimate_generalized_gxe_variant_ldscore.py \
-  --output example/out/generalized --probes 16 --njack 20 --threads 4
-summit reference inspect \
-  example/out/generalized.generalized-gxe-variant-ldscore-v1.npz
+- **Exposures.** `exposures.tsv` holds one column per exposure. The code
+  centers each exposure and scales it to unit variance in the people of the
+  model with `standardized`, which uses the sample standard deviation. Code
+  binary exposures 0/1 before this step.
+- **Covariates.** `covariates.tsv` holds the covariates other than the
+  exposures, such as genotype principal components (PCs) in columns named
+  `PC1`, `PC2` and so on. The code adds the intercept, the exposures, their
+  squares, their pairwise products and the product of each exposure with
+  each PC column. `fixed_basis(design)` returns an orthonormal basis of the
+  whole design, which both steps project out of the genotypes and phenotypes.
+  It drops collinear columns, such as the square of a binary exposure.
+  Exposure terms left out of the design can be mistaken for G×E, and
+  exposure-by-PC terms left out can be mistaken for effect heterogeneity.
+- **Phenotypes.** `phenotypes.tsv` holds one column per trait. The trait step
+  projects the design out of each phenotype and scales the result to squared
+  norm N − F. N is the number of people and F the rank of the design.
+- **Residual variance.** `rank_reduced_symmetric_context_residual_basis`
+  returns the products of basis columns used by the residual-variance model.
+  It drops the square of a binary exposure, which the other terms span.
+- **SNP classes and blocks.** One column of ones gives a single class of SNPs
+  ([SNP classes](#snp-classes)). `balanced_inference_block_ids(M, 200)`
+  assigns 200 contiguous jackknife blocks in BIM order whose sizes differ by
+  at most one SNP. Other contiguous blocks, for example blocks of equal size
+  within each chromosome, also work, and the fit then weights the jackknife
+  by block size (`fit.manifest["jackknife_weighting"]`). The passes over
+  the genotypes compute per-SNP directional LD scores that do not depend on
+  the blocks. `run_reference` adds them to the sums of these blocks as the
+  second pass computes them and keeps only the sums, and the trait step and
+  the fit use the same blocks. `include_directional_panel=True` also keeps
+  the per-SNP scores in the reference.
+
+```python
+import sys
+from itertools import combinations
+from pathlib import Path
+import numpy as np
+
+sys.path.insert(0, "scripts/generalized_gxe")  # from the repository root
+from workflow import (
+    align_table, balanced_inference_block_ids, fixed_basis, read_id_table,
+    read_plink_axes, rank_reduced_symmetric_context_residual_basis,
+    run_reference, run_trait_batch, standardized,
+)
+from summit import gxeldcore
+from summit.ldscore.generalized_gxe_fit_v1 import fit_generalized_gxe_variant_model_v1
+
+axes = read_plink_axes("geno/cohort")  # cohort.bed, .bim and .fam
+
+
+def table(path):  # the columns of an FID IID table, in FAM order
+    ids, columns = read_id_table(path)
+    return align_table(axes.sample_ids, ids, columns)
+
+
+exposure_table = table("exposures.tsv")
+exposure_names = tuple(exposure_table)
+contexts = np.column_stack([standardized(exposure_table[k]) for k in exposure_names])
+covariate_table = table("covariates.tsv")
+covariates = np.column_stack(list(covariate_table.values()))
+pc_names = [name for name in covariate_table if name.startswith("PC")]
+phenotype_table = table("phenotypes.tsv")
+trait_names = tuple(phenotype_table)
+phenotypes = np.column_stack([phenotype_table[t] for t in trait_names])
+
+K = contexts.shape[1]
+basis = np.column_stack([np.ones(axes.n), contexts])
+basis_names = ("intercept", *exposure_names)
+products = [contexts[:, a] * contexts[:, b] for a, b in combinations(range(K), 2)]
+pc_products = [contexts[:, k] * covariate_table[pc] for k in range(K) for pc in pc_names]
+design = np.column_stack([basis, contexts**2, *products, covariates, *pc_products])
+fixed = fixed_basis(design)
+residual, residual_names, _ = rank_reduced_symmetric_context_residual_basis(
+    basis, basis_names
+)
+annotations, annotation_names = np.ones((axes.m, 1)), ("all",)
+blocks, labels = balanced_inference_block_ids(axes.m, 200)
+shared = dict(
+    axes=axes, basis=basis, fixed=fixed, annotations=annotations,
+    annotation_names=annotation_names, inference_block_ids=blocks,
+    inference_block_labels=labels, residual_names=residual_names,
+)
+
+# Reference: 128 random vectors over the SNPs, two passes over the genotypes.
+reference = run_reference(
+    **shared, basis_names=basis_names, probes=128, seed=1, threads=8,
+    memory_bytes=64 * 2**30, native_module=gxeldcore,
+    output=Path("results/reference"),
+)
+# Interaction statistics of all traits in one pass over the genotypes.
+traits, _, _ = run_trait_batch(
+    **shared, reference_run=reference, phenotypes=phenotypes,
+    trait_names=trait_names, residual_basis=residual,
+    output=Path("results/traits"),
+)
+fit = fit_generalized_gxe_variant_model_v1(
+    reference.artifact, traits, trait_selector=trait_names[0]
+)
+omega = fit.raw_omegas.sum(axis=0)  # (K+1) x (K+1), summed over SNP classes
 ```
 
-The example source shows how to construct the executor and adapt its result.
-`scripts/generalized_gxe/workflow.py` contains reference, trait, and fitting
-helpers used by the research runners. Those runners require explicit local inputs.
+Phenotypes must be finite in every selected person.
+[Traits measured in some people](#transferring-the-reference-to-the-traits-people)
+covers the other case.
 
 ## Reference and trait files
 
-The quantitative Python workflow stores the two inputs separately:
+The two steps write their outputs to separate files, here
+`results/reference.generalized-gxe-variant-ldscore-v1.npz` and
+`results/traits.generalized-gxe-trait-summary-v1.npz`.
 
-- `.generalized-gxe-variant-ldscore-v1.npz` contains the reference LD-score moments.
-- `.generalized-gxe-trait-summary-v1.npz` contains the corresponding trait moments.
+- `NAME.generalized-gxe-variant-ldscore-v1.npz` holds the reference LD-score
+  moments.
+- `NAME.generalized-gxe-trait-summary-v1.npz` holds the trait statistics and
+  moments.
 
-Once both files have been prepared with matching definitions, fit a trait with:
+Traits can be added later from the saved reference. Pass the `reference`
+below as `reference_run` to `run_trait_batch`, with a new `output`.
 
 ```python
+from workflow import ReferenceRun
 from summit.ldscore.generalized_gxe_reference_v1 import (
     load_generalized_gxe_variant_reference_v1,
 )
+
+path = Path("results/reference.generalized-gxe-variant-ldscore-v1.npz")
+reference = ReferenceRun(load_generalized_gxe_variant_reference_v1(path), None, path)
+```
+
+The following code fits a trait from the saved files.
+
+```python
 from summit.ldscore.generalized_gxe_trait_summary import (
     load_generalized_gxe_trait_summary,
 )
-from summit.ldscore.generalized_gxe_fit_v1 import fit_generalized_gxe_variant_model_v1
 
-reference = load_generalized_gxe_variant_reference_v1(
-    "results/reference.generalized-gxe-variant-ldscore-v1.npz"
-)
+reference = load_generalized_gxe_variant_reference_v1(path)
 trait = load_generalized_gxe_trait_summary(
-    "results/trait.generalized-gxe-trait-summary-v1.npz"
+    "results/traits.generalized-gxe-trait-summary-v1.npz"
 )
-fit = fit_generalized_gxe_variant_model_v1(reference, trait, trait_selector="trait1")
+fit = fit_generalized_gxe_variant_model_v1(reference, trait, trait_selector="ldl")  # a column of phenotypes.tsv
 ```
 
-Use a trait name saved in the summary. The fitter checks compatibility and
-uses the saved SNP-block definitions for its jackknife.
+`trait_selector` takes a trait name saved in the summary. The fit checks that
+the two files agree in the number of SNPs, the components, the residual terms,
+the annotation masses and the jackknife blocks, and it uses the blocks saved
+with the reference. Both files sum the annotation weights of each class
+exactly, so the masses agree to the last bit for fractional weights, such as
+continuous annotations, as well as for 0/1 memberships. A reference with
+fractional weights built before this rule does not fit with a newer trait
+summary, and the fit asks for the older file to be rebuilt. It does not check that both files use the same exposures,
+fixed effects and genotype scaling, which the steps that write them must
+share. A reference can be reused for every trait measured in its people with
+the same scaling, exposures and fixed effects. For binary traits,
+`summit fit binary gxe` also saves separate reference and trait files,
+`.binary.ldscores.npz` and `.binary.sumstats.npz`, and fits a trait summary
+only with the reference it was prepared with
+([Generalized G×E PCGC](https://github.com/sriramlab/SUMMIT/wiki/Generalized-GxE-PCGC)).
 
-Standard errors add the between-block signal covariance to the SNP-block
-jackknife by default ([Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods#between-block-signal-covariance)).
-The jackknife alone understates the variance of G–G×E covariances
-(amplification), increasingly so at higher heritability. The term is computed
-from the reference's block LD scalars and the trait's context second and fourth
-moments, which current trait summaries record. `fit.raw_standard_errors` and
-`fit.raw_covariance` include it; `fit.raw_jackknife_covariance`,
-`fit.raw_crossblock_covariance` and `fit.raw_jackknife_standard_errors` keep the
-parts, and `fit.manifest["uncertainty"]` records the method. Pass
-`standard_errors="jackknife"` to use the jackknife alone. For a derived quantity
-`f`, `summit.context.crossblock_signal.derived_variance(f, fit.raw_coefficients,
-fit.raw_loo_coefficients, fit.raw_crossblock_covariance)` returns its jackknife
-and added variances. A reference can be
-reused across traits with compatible samples, scaling, contexts, and fixed
-effects. [PCGC preparation](https://github.com/sriramlab/SUMMIT/wiki/Generalized-GxE-PCGC) also saves separate reference and
-trait files, using `.binary.ldscores.npz` and `.binary.sumstats.npz`. Its fitter
-requires the reference identified by the trait summary.
+## Fitting on some of the SNPs
+
+A fit can leave out target SNPs that a study lacks, that fail its quality
+control or that an analysis excludes, such as the MHC region. Give their IDs
+(as in the BIM file) or a boolean mask over the reference's SNPs.
+
+```python
+fit = fit_generalized_gxe_variant_model_v1(
+    reference, trait, trait_selector="ldl", exclude_snps=missing_ids,
+)
+# or keep only these SNPs
+fit = fit_generalized_gxe_variant_model_v1(reference, trait, snps=study_ids)
+```
+
+As in LD score regression, only the SNPs whose statistics enter the fit
+change. Heritability stays defined over the reference's SNPs, and the LD
+scores of the SNPs that remain still count every reference SNP, including
+the ones left out. IDs that the reference does not have are ignored and
+counted in `fit.manifest["target_matching"]`.
+
+The reference needs its variant layer, a small per-SNP table that
+`run_reference` stores by default (`variant_layer=False` leaves it out). It
+holds, for each SNP, K intercept LD scores and a minor-allele-frequency
+stratum, and for each chromosome, SNP class and stratum a few small matrices.
+For 450,000 SNPs, 10 basis columns and 4 classes it adds about 60 MB to the
+reference file and nothing noticeable to the run. `summit reference plan`
+budgets it (`--no-variant-layer`, `--variant-strata`, `--chromosomes`), and
+`summit reference inspect` reports it. A reference built without it says so
+when a fit asks to drop SNPs.
+
+The trait summary must cover the same SNPs. One made on all SNPs is summed
+again over the kept SNPs from its per-SNP statistics, which is exact, but its
+person-level sums belong to all SNPs, so the N×E coefficients then get no
+standard error. Passing the same `snps` or `exclude_snps` to
+`run_trait_batch` forms the trait statistics on the kept SNPs, with every
+term of the standard errors.
+
+The jackknife keeps the reference's blocks, each weighted by the SNPs it
+keeps; a block left without SNPs leaves the jackknife, with a
+`TargetRestrictionNote`. `jackknife_blocks` merges blocks for any fit: a
+number of blocks (runs of whole consecutive blocks), `"chromosome"`, or one
+label per block. Merging is exact, because it adds the stored block sums.
+
+`restrict_generalized_gxe_reference_targets_v1(reference, exclude_snps=...)`
+and `merge_generalized_gxe_reference_blocks_v1(reference, "chromosome")`
+(module `summit.ldscore.generalized_gxe_variant_layer`) return the restricted
+or merged reference, which can be written and reused like any other. A fit
+without these options is unchanged. How the reference sums of the kept SNPs
+are formed, and why their normal equations are not symmetric, is described in
+[Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods#fits-on-some-of-the-snps).
+
+## Outputs and standard errors
+
+The fit's fields start with `raw_` because they hold the estimates as
+solved, without the optional positive-semidefinite projection.
+
+| Output | Field |
+|---|---|
+| Ω of each SNP class | `fit.raw_omegas`, classes × (K+1) × (K+1) |
+| Genome-wide Ω | `fit.raw_omegas.sum(axis=0)` |
+| Residual-variance coefficients Ψ | `fit.raw_residual_coefficients`, in the order of `residual_names` |
+| Coefficients and their covariance | `fit.raw_coefficients`, `fit.raw_covariance` |
+| Coefficients with one jackknife block deleted | `fit.raw_loo_coefficients`, one row per block |
+| Standard errors | `fit.raw_standard_errors`; jackknife alone in `fit.raw_jackknife_standard_errors` |
+| Covariance of the between-block term | `fit.raw_crossblock_covariance` |
+| Covariance of the person-level term | `fit.raw_person_level_covariance` |
+| Covariance from the random vectors | `fit.raw_probe_covariance` |
+| How the standard errors were formed | `fit.manifest["uncertainty"]`, with one record per added term and their names in `added_terms` |
+| Standard errors from the random vectors alone | `fit.raw_probe_standard_errors`; details in `fit.manifest["probe_noise"]` |
+| How the reference was built | `fit.manifest["reference_build"]`: precision, random vectors, seed |
+
+Standard errors use a delete-one jackknife over the reference's SNP blocks,
+with the directional LD scores held fixed. Each block's moments also contain
+products of its genetic values with those of every other block, which the
+jackknife does not capture. The fit therefore adds the between-block signal
+covariance ([Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods#between-block-signal-covariance)). The
+jackknife alone understates the variance of the amplification, increasingly
+so at higher heritability. The added term is the default and uses only sums
+saved with the reference and trait summary.
+`fit_generalized_gxe_variant_model_v1(..., standard_errors="jackknife")`
+keeps the jackknife alone. The term needs the second and fourth moments of
+the exposures in the trait's people. `run_trait_batch` records them, and a
+trait summary without them falls back to the jackknife with a
+`CrossBlockSignalUnavailableWarning`.
+
+The jackknife deletes SNPs, so it also misses the variation that comes from
+the people themselves. This is most of the variance of the N×E (residual
+exposure-by-exposure) coefficients and part of that of the residual variance,
+the intercept-by-exposure residual terms and h². The fit adds a person-level
+term computed from three small sums per trait that `run_trait_batch` stores
+([Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods#person-level-variance)). It costs under 1% of the trait
+pass. `person_level="auto"` (the default) adds it when the trait summary has
+the sums, `"on"` requires them and `"off"` leaves the term out. Without it, the
+N×E coefficients have no standard error or P value, and the fit warns. Trait
+statistics computed inside the reference step (the fused route) do not have the
+sums.
+
+The realized genetic variance also enters the normalization `yᵀy` and the
+residual moments along with the genetic moments, which none of these terms
+see. It lowers the true variance of `omega_00`, the residual constant and the
+intercept-by-exposure residual terms, slightly at N/M_e near 1 (−3% of the
+variance) and by about 16% at N/M_e near 5 with h² = 0.25, as in UK Biobank
+array data. The fit adds a normalization term for it from the reference's
+three-person LD moments ([Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods#normalization-term)).
+It is optional: `normalization_term="off"` (the default) leaves it out, and
+these standard errors are then somewhat conservative at biobank scale.
+`"auto"` adds it when the reference has the three-person moments (references
+built with `third_moments=True`, for samples of one ancestry) and `"on"`
+requires it. The fit also reports effective degrees of
+freedom for t intervals in `raw_degrees_of_freedom`.
+
+The reference uses the same random vectors in every jackknife replicate, so
+the jackknife also misses the error that the random vectors add. When the
+reference saved the numerators of each random vector, the default, the fit
+estimates that error by deleting one random vector at a time
+([Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods#random-vector-variance)) and adds it to the covariance
+(`probe_covariance="auto"`; `"on"` requires the numerators and `"off"` gives
+the standard errors of earlier versions). A reference without the numerators
+leaves the standard errors as before, and the fit records that. When this
+error exceeds 10% of the variance of a G×E coefficient, the fit says so with a
+`ProbeNoiseWarning`; a reference with more random vectors reduces it. The
+error is largest for exposures with heavy tails, and the reference step warns
+(`HeavyTailedContextWarning`) when a standardized exposure φ has E[φ⁴] above 5.
+
+Derived quantities are recomputed in each jackknife replicate, and the
+between-block term is propagated by the delta method. The code below uses
+`fit` and `contexts` from [Running SUMMIT-GxE](#running-summit-gxe) and works
+for one exposure or several.
+
+```python
+from summit.context import coefficients_to_omegas
+from summit.context.crossblock_signal import derived_variance
+
+n_genetic = len(fit.component_index)  # number of genetic coefficients
+sigma_c = np.atleast_2d(np.cov(contexts, rowvar=False))  # K x K, held fixed
+
+def omega_of(theta):
+    return coefficients_to_omegas(theta[:n_genetic], fit.component_index).sum(axis=0)
+
+def amplification(k):
+    return lambda theta: omega_of(theta)[0, k] / omega_of(theta)[0, 0]
+
+def heterogeneity(k):  # diagonal entry S_kk
+    return lambda theta: (
+        omega_of(theta)[k, k] - omega_of(theta)[0, k] ** 2 / omega_of(theta)[0, 0]
+    )
+
+def h2_gxe_ratio(theta):  # G×E heritability relative to omega_00
+    om = omega_of(theta)
+    return np.trace(sigma_c @ om[1:, 1:]) / om[0, 0]
+
+for name, f in [("a_1", amplification(1)), ("S_11", heterogeneity(1)),
+                ("h2gxe_over_h2", h2_gxe_ratio)]:
+    result = derived_variance(f, fit.raw_coefficients, fit.raw_loo_coefficients,
+                              fit.raw_crossblock_covariance)
+    print(name, result["estimate"], result["standard_error"])
+```
+
+`derived_variance` takes the added terms as one matrix or as a mapping from
+names to matrices, for example `{"crossblock": fit.raw_crossblock_covariance,
+"person_level": fit.raw_person_level_covariance, "probe":
+fit.raw_probe_covariance}`, and returns the jackknife part as
+`jackknife_variance` and each added part in `added_variances`. A fit saved for
+[`summit propagate`](https://github.com/sriramlab/SUMMIT/wiki/Propagate#example) keeps the between-block term when
+`fit.raw_crossblock_covariance` is saved with it as `crossblock_covariance`.
 
 ## Transferring the reference to the trait's people
 
-A fit transfers the reference Gram to the trait's sample. Both its same-person
-and its different-person parts depend on the contexts of the people actually
-measured, so both are formed for the trait's own people
-([Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods#reference-transfer-and-fitting)). Trait summaries record
-the study's context second and fourth moments. References record the
-reference's when the basis is supplied, which `scripts/generalized_gxe/workflow.py`
-does; the per-block LD scalars come from arrays every reference already has.
+A reference is computed once in all people of the model, and a trait may be
+measured in only some of them, or in a separate group of people of the same
+ancestry. The fit uses the cross-products of the genotype-by-exposure columns
+among the trait's people, which the reference holds for its own people. These
+cross-products have two parts. The same-person part pairs each person with
+themselves, and the different-person part pairs two different people. Both
+depend on the exposures and covariates of the people included, and the fit
+therefore recomputes both for the trait's people
+([Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods#reference-transfer-and-fitting)). Residualizing on
+covariates leaves the different-person part with a term that does not grow
+with the number of people, and the fit carries each group's term exactly
+([Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods#covariate-projection)). Trait summaries record the second
+and fourth moments of the trait's people's exposures and the projection
+moments of their covariates. References record the same moments for the
+reference's people when the basis and covariates are given, as `run_reference`
+does.
+
+For a trait measured in some of the people, pass their FAM row indices
+`rows`, in increasing order, as `row_selection` to `run_trait_batch`, with
+`basis[rows]`, `residual[rows]`, `phenotypes[rows]` and
+`fixed_basis(design[rows])`. Keep the exposures standardized in all people.
+
+`run_reference(..., mode=...)` chooses what the reference keeps, `summary`
+(the default) or `composable` ([Reusing annotation
+columns](#reusing-annotation-columns)). The fit records its choice for each
+part in `fit.manifest` as `same_person_transport` and
+`different_person_transport`.
 
 | Reference | Same-person part | Different-person part |
 |---|---|---|
-| `summary` with moments | fourth-moment difference | composition corrected |
-| `composable` with moments, `study_rows=rows` | exact own rows | composition corrected |
-| written before second moments existed (4757960) | as above | legacy scaling, with a warning |
-| written before fourth moments existed | legacy scaling, with a warning | legacy scaling, with a warning |
+| `summary` | recomputed from the projected moments of both groups of people (`projection_moment_difference`) | the reference's LD with the trait's exposures and covariates (`factorized`) |
+| `summary` or `composable`, fit with `study_rows=rows` | exact for `composable`, from each person's stored values (`own_rows_exact`), else as above | as above, plus the reference's departure from it for the pairs of people the two share (`projection_corrected`) |
+| built before 20 December 2026, with exposure moments | recomputed from the fourth moments of both groups of people (`fourth_moment_difference`) | corrected for the trait's exposures only (`composition_corrected`), with a warning |
+| without fourth moments | scaled by sample size, with a warning | scaled by sample size, with a warning |
 
-`rows` are the trait's people as indices into the reference sample, e.g.
+`rows` are the trait's people as indices into the reference's people, as in
 `fit_generalized_gxe_variant_model_v1(reference, trait, study_rows=rows)`.
-The legacy terms are biased when missingness depends on the contexts.
-`fit.manifest` records `same_person_transport` and `different_person_transport`.
+A reference fitted to its own trait summaries keeps its own Gram exactly. For a
+trait measured in other people the different-person part takes only the
+reference's LD scalars, which come from its intercept-pair entries; its other
+entries would add only noise, the fluctuation of the reference's own pairs of
+people and the noise of its random probes, which is large in references of a
+few thousand people
+([Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods#covariate-projection)).
+The terms scaled by sample size are biased when whether a person is measured
+depends on the exposures. The composition correction alone is biased when the
+trait's people differ from the reference's in number or covariates, most of
+all for a small reference.
+
+A reference or trait summary written before 20 December 2026 gains the
+projection moments without reading genotypes again, from the basis and the
+orthonormal covariate basis it was computed with:
+
+```python
+from dataclasses import replace
+from summit.context.spec import context_projection_moments
+from summit.ldscore.generalized_gxe_reference_v1 import add_reference_projection_moments_v1
+
+reference = add_reference_projection_moments_v1(reference, basis, fixed)
+trait = replace(trait, context_projection=context_projection_moments(basis[rows], fixed_rows))
+```
+
+Here `fixed` is the reference's covariate basis and `fixed_rows` the trait's,
+as passed to `run_reference` and `run_trait_batch`.
 
 ## Reusing annotation columns
 
-Default `summary` output stores the reference summaries needed for fitting,
-including the same-person matrix and the reference context second and fourth
-moments. All are sums over people. Optional `composable` output also retains
-annotations, directional panels, and sample-aligned component diagonals, which
-give the exact own-row term. **Keep composable files in protected storage when
-the input is participant data.**
+A reference written with `mode="summary"` stores sums over people only. These
+include the same-person matrix, the second and fourth moments of the
+reference's exposures and the projection moments of its covariates. It stores the per-SNP directional LD scores only with
+`include_directional_panel=True`, and otherwise only their sums within its
+jackknife blocks, which are then fixed. A reference written with
+`mode="composable"` also keeps the annotation columns, the per-SNP directional
+LD scores and one value per person for each component, the diagonal of its
+kernel. With these values
+the fit computes the same-person part exactly for any subset of people. They
+describe individuals, and composable references belong in storage with the
+same access rules as the genotypes.
 
-`compose_generalized_gxe_variant_references_v1` combines compatible annotation
-columns without reading genotypes again. It requires the same ordered samples,
-variants, context definitions, and scaling. Verify those inputs from the
-original reference records; equal dimensions do not establish equivalence.
-The composed reference keeps the context moments when every source carries
-them.
+`compose_generalized_gxe_variant_references_v1`, from
+`summit.ldscore.generalized_gxe_reference_v1`, combines annotation columns of
+composable references without reading genotypes again. It takes a list of
+pairs of a reference and the names of the columns to keep, with new
+jackknife blocks (`variant_block_ids`, `block_labels`) and the output `mode`.
+Blocks can therefore be changed after a composable reference is built, and the
+trait statistics must then use the new blocks. The sources must share the
+ordered people, SNPs, exposure definitions and genotype scaling. Check these
+against the run records of the source references, because files of equal
+dimensions can still differ in them. The composed reference keeps the
+exposure and projection moments when every source carries them.
+
+## SNP classes
+
+Each annotation column gives a class of SNPs its own covariance, and the
+genome-wide Ω is their sum. Amplification, effect heterogeneity and G×E
+heritability are computed from the sum, as `omega_of` does above. A common
+choice is four classes, MAF below or at least 0.05, each split at the median
+LD score within the MAF class. The code below builds them from per-SNP `maf`
+and `ldscore` vectors in BIM order, for example the `MAF` column of a PLINK
+frequency file and SUMMIT LD scores of the same genotypes
+([LD scores](https://github.com/sriramlab/SUMMIT/wiki/LD-scores)).
+
+```python
+common = maf >= 0.05
+high_ld = np.zeros(maf.size, dtype=bool)
+for group in (~common, common):
+    high_ld[group] = ldscore[group] > np.median(ldscore[group])
+annotations = np.column_stack(
+    [g & h for g in (~common, common) for h in (~high_ld, high_ld)]
+).astype(float)
+annotation_names = ("maf_low_ld_low", "maf_low_ld_high",
+                    "maf_common_ld_low", "maf_common_ld_high")
+```
+
+Pass these to `run_reference` and `run_trait_batch` in place of the single
+column. With the chromosome estimator,
+`combine_chromosome_annotations(chunk, np.ones((4, 1)), ("all",))` merges the
+four classes into one without reading genotypes again.
+`build_maf_ld_partition` of [Contextual Python API](https://github.com/sriramlab/SUMMIT/wiki/Contextual-Python-API)
+builds such classes for the in-memory functions of that page.
+
+## Single-exposure analyses
+
+A single-exposure analysis of exposure k reduces the genetic basis to
+`(1, c_k)` and keeps the same people, covariates and residual-variance terms.
+It is a restricted fit of the joint system. Comparing it with the joint model
+needs the standard error of their difference.
+`fit_transferred_chromosome_models` of the
+[chromosome estimator](https://github.com/sriramlab/SUMMIT/wiki/Chromosome-LD-and-annotation-prediction#fitting-with-standard-errors)
+gives it. That estimator computes directional LD scores between SNPs of the
+same chromosome. It fits the joint and restricted models on the same jackknife
+blocks, with one shared between-block term, and `chromosome_paired_contrast`
+gives the standard error of a joint-minus-single difference. The code below
+uses `basis_names`, `annotation_names` and `residual_names` from above, and
+the chromosome inputs `reference_chunks`, `trait_chunks`, `transport`, `rows`
+and `moments` built as on that page.
+
+```python
+from summit.context.spec import ContextComponentIndex, ContextPairIndex
+from summit.ldscore.generalized_gxe_chromosome import (
+    chromosome_paired_contrast, fit_transferred_chromosome_models)
+
+index = ContextComponentIndex(annotation_names, ContextPairIndex(len(basis_names)))
+n_genetic = len(index)
+total = n_genetic + len(residual_names)  # genetic coefficients, then residual
+
+def single(k):
+    genetic = [e.index for e in index.entries if {e.q, e.r} <= {0, k}]
+    return np.array(genetic + list(range(n_genetic, total)))
+
+fits = fit_transferred_chromosome_models(
+    reference_chunks, trait_chunks, transport=transport, study_rows=rows,
+    models={"joint": np.arange(total), "single_1": single(1)}, **moments)
+a1 = lambda om: om.sum(axis=0)[0, 1] / om.sum(axis=0)[0, 0]
+fits["joint"].derived(a1)
+chromosome_paired_contrast(fits["joint"], a1, fits["single_1"], a1)
+```
+
+For a reference built with `run_reference`, whose LD scores cover SNP pairs
+across the whole genome, `restricted_genetic_fit` in `workflow.py` fits a
+restricted model with one SNP class and jackknife standard errors only. Use
+the chromosome estimator when restricted and joint fits must be compared, and
+`run_reference` with `fit_generalized_gxe_variant_model_v1` otherwise.
+
+## Synthetic reference example
+
+The commands below run from the root of a SUMMIT checkout. They build a
+reference for the synthetic data of [Quick start](https://github.com/sriramlab/SUMMIT/wiki/Quick-start) and describe
+it.
+
+```bash
+python example/prepare_example_inputs.py --out work/data
+env BLIS_NUM_THREADS=2 OMP_NUM_THREADS=2 OMP_THREAD_LIMIT=2 \
+  python example/estimate_generalized_gxe_variant_ldscore.py \
+  --prefix work/data/small --output work/generalized --probes 16 --njack 20 \
+  --threads 2
+summit report work/generalized.generalized-gxe-variant-ldscore-v1.npz
+```
+
+The script draws one exposure from its seed and uses the basis of the
+intercept, the exposure and its centered square. `--probes` sets the number of
+random vectors and `--njack` the number of jackknife blocks. `--threads` must
+equal the thread count set by the three environment variables. The script
+writes the reference only, with no trait statistics or fit. Like
+`run_reference`, it keeps the block sums and leaves out the per-SNP panel
+unless `--per-variant-panel` is given.
+`summit report FILE`, or `summit report gxe FILE`, prints a JSON description
+of the reference. It gives the numbers of people (`N`), SNPs (`M`), basis
+columns (`Q`), SNP classes (`K`), random vectors (`B`) and jackknife blocks
+(`J`), and `"valid": true` when the file's checks pass.
 
 ## Reading a joint fit
 
-The fitted matrix Ω gives the genetic covariance between contexts x and z as
-`x.T @ Ω @ z`; setting x=z gives genetic variance. Raw moment estimates may be
-indefinite. An optional positive-semidefinite projection should be reported
-separately from the raw estimate.
+The genetic covariance between exposure values c and d is
+`phi(c)^T Omega phi(d)`, where `phi(c)` is the basis evaluated at c. With
+c = d it is the genetic variance at c. The estimate of Ω can have negative
+eigenvalues. A positive-semidefinite projection, such as the
+`project_psd=True` option of the in-memory fits of
+[Contextual Python API](https://github.com/sriramlab/SUMMIT/wiki/Contextual-Python-API), should be reported
+separately from the estimate.
 
-Eigenvalues depend on the reference context metric. Repeated eigenvalues
-identify a subspace, so individual eigenvectors should not receive separate
-biological interpretations. With overlapping annotations, report the combined
-surface before interpreting conditional annotation coefficients.
+Eigenvalues of Ω depend on how the exposures were scaled in the reference
+cohort. Repeated eigenvalues identify a subspace, and the individual
+eigenvectors within it should not receive separate biological
+interpretations. With overlapping annotations, report the total Ω, summed
+over SNP classes, before interpreting the coefficients of single annotations.
 
-[Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods) gives the equations. [Contextual Python API](https://github.com/sriramlab/SUMMIT/wiki/Contextual-Python-API)
-covers categorical summaries, transformations, and other research functions.
+[Methods](https://github.com/sriramlab/SUMMIT/wiki/Methods#model-of-genetic-effects-across-contexts) gives the
+equations. [Contextual Python API](https://github.com/sriramlab/SUMMIT/wiki/Contextual-Python-API) covers
+categorical contexts, phenotype transformations and the remaining functions.

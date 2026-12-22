@@ -2,25 +2,26 @@
 
 ## Requirements
 
-SUMMIT supports Linux and macOS. It requires Python 3.11 or newer,
-a C++17 compiler, OpenMP, and BLAS/LAPACK. Conda installs the numerical libraries
-and Python packages listed in `environment.yml`; install a compiler separately
-if one is unavailable on your system.
+SUMMIT runs on Linux and macOS. It needs Python 3.11 or newer, a C++17 compiler, OpenMP and BLAS/LAPACK. Conda
+installs the numerical libraries and Python packages listed in `environment.yml`. Install a compiler separately if
+your system has none.
 
-macOS on Apple Silicon and Intel supports BED-based G×E reference estimation
-and scoring, including the optimized native backend and generalized per-SNP
-executor. Use OpenBLAS from the same Conda environment as NumPy. Private BLIS,
-explicit CPU placement, and NUMA controls remain Linux features. Pinned PGEN
-G×E input currently requires Linux; use BED on macOS.
+On macOS, G×E analyses need genotypes in PLINK 1 (BED) format. PGEN input for G×E, the options that place threads and
+memory on chosen CPUs and NUMA nodes, and the optional BLIS build work on Linux only.
+[Input files](https://github.com/sriramlab/SUMMIT/wiki/Input-files#genotypes) lists the genotype formats that each command reads.
 
-The environment file installs OpenBLAS 0.3.31 or newer, including the `openblas`
-development package that supplies its headers. Keep NumPy and SUMMIT linked to
-the OpenBLAS in that environment; the native G×E backend checks this at runtime.
+The environment file installs OpenBLAS 0.3.31 or newer, with the `openblas` development package that supplies its
+headers. NumPy and SUMMIT must use the same BLAS library, and SUMMIT's compiled G×E code checks this when it starts.
+In a Conda environment the build uses the BLAS behind the environment's `libblas`, which is also NumPy's, and a
+cluster module that sets `MKLROOT` at login does not change that choice. SUMMIT needs a BLAS with 32-bit integers
+(LP64) and refuses 64-bit-integer (ILP64) libraries. It also refuses builds with `-ffast-math` or other finite-only
+math, which would change its numerical checks. Windows is not supported; use WSL2. macOS builds need a 10.13 or newer
+SDK and deployment target.
 
 ## Install with conda
 
-SUMMIT is available from Bioconda for Linux (x86-64) and macOS (Intel and
-Apple Silicon). Create an environment with it:
+SUMMIT is available from Bioconda for Linux (x86-64) and macOS (Intel and Apple Silicon). Create an environment with
+it.
 
 ```bash
 conda create -n summit -c conda-forge -c bioconda summit
@@ -28,24 +29,32 @@ conda activate summit
 summit --version
 ```
 
-The package contains the compiled native modules, built for Python 3.11 and
-3.12 against OpenBLAS, so no compiler is needed. Install from source (below)
-for development, for other Python versions, or to compile the native modules
-for your own CPU (`-march=native`, the default of a source build).
+These pages describe version 1.1.0 and later, which introduced the commands on them (`summit ldscore`,
+`summit sumstats`, `summit fit` and the others). Version 1.0.1 and earlier run the command lines of the previous
+form, which [Previous commands](https://github.com/sriramlab/SUMMIT/wiki/Previous-commands) lists next to their new form. Bioconda publishes a new version a
+day or more after its release on GitHub.
+
+The package contains the compiled modules, built for Python 3.11 and 3.12 against OpenBLAS, and needs no compiler.
+Install from source (below) for development or for other Python versions. Source builds run on any CPU of the
+architecture. `CMAKE_ARGS=-DGWLDCORE_ENABLE_NATIVE_OPT=ON` tunes them for the build machine. Use it only when every
+machine that will load the modules has the same CPU, because a module tuned on a newer node stops with an
+illegal-instruction error on an older one.
 
 ## Install from source
 
-Start with Conda installed, then follow the steps below to create a new SUMMIT
-environment.
+The distribution is named `summit-genetics`, and its Python package and main command are named `summit`. Installing
+from source compiles the native modules. Versions before 1.0.0 were installed under the name `gwldcore`. Pip does not
+replace a package installed under another name. To update such an installation, first run
+`python -m pip uninstall gwldcore`.
 
-On macOS, first install Apple's Xcode Command Line Tools if they are not already
-available, then wait for the installer to finish:
+A source installation needs Conda. On macOS, first install Apple's Xcode Command Line Tools if they are not already
+available, and wait for the installer to finish.
 
 ```bash
 xcode-select --install
 ```
 
-On either Linux or macOS, create the environment from the repository:
+On either Linux or macOS, create the environment from the repository.
 
 ```bash
 git clone https://github.com/sriramlab/SUMMIT.git
@@ -54,103 +63,129 @@ conda env create -f environment.yml
 conda activate summit
 ```
 
-On macOS, add OpenMP to that environment before building:
+On macOS, add OpenMP to that environment before building. The build stops if OpenMP is missing. On Linux with clang,
+install `llvm-openmp` from conda-forge or the system's `libomp-dev`. `CMAKE_ARGS=-DGWLDCORE_USE_OPENMP=OFF` builds
+modules without threads, which then need `--threads 1` on every command.
 
 ```bash
 conda install -c conda-forge llvm-openmp
 ```
 
-Then build and install on either platform:
+Then build and install on either platform.
 
 ```bash
 CMAKE_ARGS=-DBLA_VENDOR=OpenBLAS python -m pip install .
 ```
 
-Verify the commands:
+Verify the commands.
 
 ```bash
 summit --version
-summit --help
-summit pgs --help
-summit reference --help
+summit ldscore --help
+summit sumstats --help
+summit fit --help
 ```
 
-The distribution is named `summit-genetics`; its Python package and main
-command are named `summit`. A normal install compiles the native modules.
-Versions before 1.0.0 were installed under the name `gwldcore`. To update such
-an installation, run `python -m pip uninstall gwldcore` first: pip does not
-replace a package installed under another name.
+A release tarball has no Git history, so pass the release commit and the digest of its source files in `CMAKE_ARGS`,
+as `-DGWLDCORE_SOURCE_COMMIT=COMMIT -DGWLDCORE_SOURCE_TREE_SHA256=DIGEST`. Without them the G×E reference of several
+contexts refuses the build, because it records which source made each reference.
+
+Pip alone, without Conda, also installs SUMMIT, but the NumPy and SciPy packages from PyPI each carry their own
+OpenBLAS. Heritability, genetic correlation, GWAS and the one-context G×E model with its default backend then run,
+while `--gxe-native-backend direct` and the reference step of the G×E model of several contexts refuse to start,
+because they need one BLAS library shared by the whole process. Use
+Conda for that model. A pip build needs a system OpenBLAS (`apt install libopenblas-dev`, `dnf install
+openblas-devel` or `brew install openblas`) or a `BLA_VENDOR` in `CMAKE_ARGS`.
+
+`summit COMMAND --help` lists the keywords, steps and options most analyses need. `summit COMMAND --help-all` adds the
+options of the steps that the command runs, and `summit --help-flags` lists every option of the previous form.
+[Quick start](https://github.com/sriramlab/SUMMIT/wiki/Quick-start) runs a first analysis on synthetic data.
 
 ## Tested environments and hardware
 
-The manuscript LD-score, heritability, and genetic-correlation workflows run
-on ordinary CPU hardware. No GPU or other non-standard hardware is required.
-Memory and runtime depend on the number of samples, variants, annotations,
-and random vectors; the bundled synthetic demo is suitable for a desktop.
+LD-score, heritability and genetic-correlation analyses run on ordinary CPUs. No GPU or other special hardware is
+needed. Memory and runtime grow with the number of samples, SNPs and annotations, and with the number of random
+vectors of the LD-score estimator ([LD scores](https://github.com/sriramlab/SUMMIT/wiki/LD-scores#genome-wide-ld-scores)). The synthetic examples of
+[Quick start](https://github.com/sriramlab/SUMMIT/wiki/Quick-start) run on a desktop.
 
 | System | Verification |
 | --- | --- |
-| Debian GNU/Linux 12, x86-64 | Native OpenBLAS build and the complete synthetic LD-score/h²/rg demo |
-| macOS 15, Apple Silicon and Intel | Automated tests in GitHub Actions |
-| macOS Tahoe 26.6.2 | Author-reported installation and functional testing |
+| Debian GNU/Linux 12, x86-64 | build with OpenBLAS, and the synthetic LD-score, h² and rg examples |
+| Debian GNU/Linux 12, two-socket Xeon E5-2620 v4 | Conda build with GCC 13, and pip with Debian's reference BLAS; native tests |
+| Rocky Linux 9, Xeon 6 6736P and Xeon E5-2650 v4 | GCC 11.5 with Conda OpenBLAS, and Intel icpx 2026.2 with Conda MKL; native tests |
+| Linux x86-64 | clang 18, and GCC builds with MKL, BLIS and the reference BLAS; full test suite |
+| Linux ARM64 | cross-compiled with GCC 16; not run |
+| macOS 15, Apple Silicon and Intel | automated tests in GitHub Actions |
+| macOS 26.6.2 | installation and tests run by the developers |
 
-The Debian demo was checked with Python 3.12.12, NumPy 2.3.5, pandas 2.3.3,
-SciPy 1.16.3, bed-reader 1.0.0, pgenlib 0.94.1, psutil 7.1.3,
-threadpoolctl 3.6.0, tqdm 4.67.1, and OpenBLAS 0.3.34. The build used
-GCC 12.2.0, CMake 4.1.2, Ninja 1.13.1, nanobind 2.12.0, and
-scikit-build-core 0.11.6. These are tested versions; the supported dependency
-ranges are in `environment.yml` and `pyproject.toml`.
+The Debian examples were checked with Python 3.12.12, NumPy 2.3.5, pandas 2.3.3, SciPy 1.16.3, bed-reader 1.0.0,
+pgenlib 0.94.1, psutil 7.1.3, threadpoolctl 3.6.0, tqdm 4.67.1 and OpenBLAS 0.3.34. The build used GCC 12.2.0, CMake
+4.1.2, Ninja 1.13.1, nanobind 2.12.0 and scikit-build-core 0.11.6. These are tested versions. pandas 3.1.2, NumPy 2.5.5 and
+bed-reader 1.3.0 were also tested. The supported dependency ranges are in `environment.yml` and `pyproject.toml`.
 
-Allow a few minutes for the SUMMIT build after the compiler and dependencies
-are installed. A native build took about 100 seconds with two build workers
-on an AMD EPYC 7501 Linux system. Conda environment creation and dependency
-downloads are additional and depend on the network and package cache.
+On these machines, compilers and BLAS libraries, the same inputs gave LD scores that agreed to about 1e-15 relative and
+fits that agreed to the printed digits. G×E references of several contexts built on different machines can be
+combined. Build references meant to be combined with `target_precision="fp64"`, because only OpenBLAS builds have the
+single-precision product.
 
-## Run the examples
+Allow a few minutes for the SUMMIT build after the compiler and dependencies are installed. A build took about 100
+seconds with two build workers on an AMD EPYC 7501 Linux system. Creating the Conda environment and downloading its
+packages take additional time, which depends on the network and the package cache.
 
-From the repository root, run the small synthetic examples:
+## Other BLAS libraries and compilers
 
-```bash
-python example/prepare_example_inputs.py
-bash example/estimate_partitioned_gwldscore.sh
-bash example/h2_ldscore.sh
-bash example/rg_supplied_overlap_covariance.sh
-```
+Name the BLAS library with `BLA_VENDOR` in `CMAKE_ARGS` when the environment's choice is not wanted.
 
-These generate their inputs and write results under `example/out/`.
-The [example README](https://github.com/sriramlab/SUMMIT/blob/main/example/README.md) lists expected outputs and timing.
+| `BLA_VENDOR` | Library |
+| --- | --- |
+| `OpenBLAS` | OpenBLAS, the default of the environment file and the fastest for SUMMIT |
+| `Intel10_64_dyn` | MKL through `libmkl_rt`, from Conda `mkl-devel` or oneAPI; its folder is kept in the modules' search path |
+| `FLAME` | BLIS |
+| `Generic` | the reference BLAS; `libcblas` is added when the library lacks the C interface |
 
-For G×E, run `bash example/estimate_gxe_ldscore.sh`. Choose a
-new output prefix for additional G×E runs. The one-environment shell example
-uses the NumPy backend; see [G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models#native-backend-on-linux-and-macos)
-for a complete native command using `--gxe-native-backend direct` and
-`--rand-dist rademacher`. Use the same probe distribution when comparing backends.
+The reference step of the G×E model of several contexts needs a BLAS that NumPy shares and that `threadpoolctl` can
+identify, so it does not run with the reference BLAS. Fits run BLIS on one thread, because threaded BLIS made their
+small solves very slow. GCC 11 to 16 and clang 18 build SUMMIT. Intel icpx 2026.2 builds it with MKL; the build adds
+`-fp-model=precise`, compiles OpenMP with `-fopenmp` and keeps the compiler's runtime folder in the modules' search
+path, so they load after `module unload intel`.
 
-## Generalized G×E reference estimation
+## Optional BLIS build (Linux)
 
-The generalized reference executor supports the standard protected OpenBLAS
-build on Linux and macOS. The native implementation retains its two complete
-genotype traversals and uses the same scientific definitions on both platforms.
-No additional build is needed with the OpenBLAS installation above. See
-[Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments#synthetic-reference-example)
-for the synthetic native example.
+On Linux, SUMMIT's compiled G×E code can embed a BLIS library that you have built, in place of the environment's
+OpenBLAS. Most installations do not need it. Turn it on with `GXELDCORE_USE_PRIVATE_BLIS=ON` in `CMAKE_ARGS`, and
+describe the library with the settings below.
 
-For a site-specific BLIS build, configure `GXELDCORE_USE_PRIVATE_BLIS` and the
-archive/include locations in `CMakeLists.txt`. The accompanying source metadata
-is supplied by the person building that library. This optional Linux build
-retains its process-local thread ownership and placement checks; it is not an
-extra input to an analysis.
+| Setting | Value |
+| --- | --- |
+| `GXELDCORE_PRIVATE_BLIS_ARCHIVE` | the static BLIS library (`.a`), compiled as position-independent code |
+| `GXELDCORE_PRIVATE_BLIS_INCLUDE_DIR` | the folder that holds `blis.h`, `cblas.h`, `blis/blis.h` and `blis/cblas.h` |
+| `GXELDCORE_PRIVATE_BLIS_SOURCE_COMMIT` | the 40-character commit of the BLIS source |
+| `GXELDCORE_PRIVATE_BLIS_SOURCE_TREE_SHA256` | the SHA-256 of that source tree |
+| `GXELDCORE_PRIVATE_BLIS_CONFIG_FAMILY` | the BLIS configuration family, for example `zen` |
+
+The standard build checks each large matrix product with a checksum and repeats a product that fails the check
+(`GXELDCORE_GEMM_CHECKSUM`, on by default). A BLIS build leaves the checksum off unless `GXELDCORE_GEMM_CHECKSUM=ON` is
+added. Polygenic-score fits with annotation priors need it on, because tests of BLIS without the checksum found
+occasional differences in these products
+([Annotation-dependent prediction](https://github.com/sriramlab/SUMMIT/wiki/Chromosome-LD-and-annotation-prediction#annotation-dependent-prediction)).
+
+The reference step of SUMMIT-GxE runs its largest product in single precision
+only in the standard OpenBLAS build with the checksum
+([Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments#running-summit-gxe)). BLIS,
+MKL and other builds run it in double precision, which takes about 1.6 to 1.8
+times as long at the scale of UK Biobank.
+`summit.gxeldcore.build_info()["generalized_target_precisions"]` lists the
+precisions that a build has.
 
 ## Development installation
 
-From an activated environment:
+Install in editable mode from an activated environment.
 
 ```bash
-python -m pip install --no-build-isolation -e .
+CMAKE_ARGS=-DBLA_VENDOR=OpenBLAS python -m pip install --no-build-isolation -e .
 ```
 
-Reinstall after changing native code or console entry points, using the same
-native build configuration. `python -m summit` also runs the command-line
-interface.
+Reinstall with the same command after changing native code or console entry points. `python -m summit` also
+runs the command-line interface.
 
 See [Troubleshooting](https://github.com/sriramlab/SUMMIT/wiki/Troubleshooting) for compiler and library errors.
