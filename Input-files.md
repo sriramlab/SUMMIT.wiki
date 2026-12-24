@@ -15,11 +15,22 @@ of files.
 
 PGEN input must contain biallelic diploid variants and a plain-text PVAR. Stored
 fractional dosages are retained, and missing values are mean-imputed, except in
-`summit sumstats`, which reads hard calls (each dosage rounded to the nearest
-genotype, as `plink2 --make-bed` would write it) with the ALT allele as A1. Convert BGEN
+`summit sumstats`, `summit ldmatrix` and the steps of
+[Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments). These read hard calls (each dosage
+rounded to the nearest genotype, as `plink2 --make-bed` would write it) with the ALT
+allele as A1, and warn when a file holds dosages. Convert BGEN
 or compressed PVAR input before running SUMMIT. If both genotype formats share a
-prefix, give the file name of the one to use. The table lists the formats that
-each command reads.
+prefix, give the file name of the one to use.
+
+Genotypes in one set of files per chromosome are read as one with `@` in place
+of the chromosome number, for example `--geno geno/chr@` for `geno/chr1.pgen` to
+`geno/chr22.pgen`. `summit sumstats`, `summit ldmatrix` and the steps of
+[Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments) accept it. The files must
+list the same people in the same order. A chromosome without files is left out
+with a warning. The other commands need one set of files for all chromosomes,
+which `plink2 --pmerge-list` makes.
+
+The table lists the formats that each command reads.
 
 | Command | PLINK 1 | PGEN |
 |---|---|---|
@@ -27,6 +38,7 @@ each command reads.
 | `summit ldscore relatives --step traces` or `--step longrange` | yes | no |
 | `summit ldscore ancestry --step merge`, `summit fit ancestry --step test`, `summit fit direct` | yes | no |
 | `summit ldscore admixed`, `summit ldmatrix admixed` | yes | yes |
+| `summit ldmatrix` with no keyword | yes | yes, as hard calls |
 | `summit sumstats` with no keyword, `binary` or `quantile` | yes | yes, as hard calls |
 | `summit sumstats gxe`, `summit sumstats relatives` | yes | no |
 | `summit sumstats ancestry` | no | phased PGEN with local-ancestry calls |
@@ -182,13 +194,27 @@ example `reference/chr@.gw.ldscore.gz`.
 ## Covariates, contexts and phenotypes
 
 These tables have a header with `FID IID` followed by named data columns.
-`summit sumstats` with no keyword or with `binary` also accepts `IID` alone in its
+`summit sumstats` with no keyword, with `binary` or with `longitudinal` also accepts `IID` alone in its
 phenotype, covariate and keep files. The other commands need both `FID` and `IID`.
 
 ```text
 FID IID cov1 cov2
 SIM000001 SIM000001 0.2 -0.4
 ```
+
+`summit sumstats` splits a table at tabs when tabs delimit its header, and at any white
+space otherwise. An empty field between tabs is a missing value. In a table delimited
+by spaces, write `NA`. A row with more or fewer fields than the header, or a repeated column
+name, stops the command.
+
+`summit sumstats` of version 1.1.0 read the values after an empty field one column too far
+to the left, without a message. A GWAS made with that version from a tab-delimited phenotype
+or covariate table with empty fields must be run again. Tables that write `NA` were read
+correctly.
+
+A table of repeated readings (`--readings` of `summit sumstats longitudinal`) follows
+the same rules with one row per reading, so a person can have many rows
+([Longitudinal traits](https://github.com/sriramlab/SUMMIT/wiki/Longitudinal-traits)).
 
 Keep IDs as strings. `summit sumstats` codes the covariate columns named with
 `--categorical` as indicator columns. The other commands need numeric covariates,

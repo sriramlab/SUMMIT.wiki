@@ -9,6 +9,7 @@
 - [`summit ldmatrix`](https://github.com/sriramlab/SUMMIT/wiki/LD-matrices)
 - [`summit sumstats`](https://github.com/sriramlab/SUMMIT/wiki/Summary-statistics)
 - [`summit fit`](https://github.com/sriramlab/SUMMIT/wiki/Heritability-and-genetic-correlation)
+- [`summit finemap`](https://github.com/sriramlab/SUMMIT/wiki/Fine-mapping)
 - [`summit propagate`](https://github.com/sriramlab/SUMMIT/wiki/Propagate)
 - [`summit report`](https://github.com/sriramlab/SUMMIT/wiki/Reports)
 - [`summit pgs`](https://github.com/sriramlab/SUMMIT/wiki/Polygenic-scores)
@@ -18,6 +19,7 @@
 
 - [G×E](https://github.com/sriramlab/SUMMIT/wiki/GxE-models)
 - [Quantile genetics](https://github.com/sriramlab/SUMMIT/wiki/Quantile-genetics)
+- [Longitudinal traits](https://github.com/sriramlab/SUMMIT/wiki/Longitudinal-traits)
 - [Binary traits](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC)
 - [Related individuals](https://github.com/sriramlab/SUMMIT/wiki/Related-individuals)
 - [Local ancestry](https://github.com/sriramlab/SUMMIT/wiki/Local-ancestry)

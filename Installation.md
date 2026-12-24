@@ -29,9 +29,10 @@ conda activate summit
 summit --version
 ```
 
-These pages describe version 1.1.0 and later, which introduced the commands on them (`summit ldscore`,
-`summit sumstats`, `summit fit` and the others). Version 1.0.1 and earlier run the command lines of the previous
-form, which [Previous commands](https://github.com/sriramlab/SUMMIT/wiki/Previous-commands) lists next to their new form. Bioconda publishes a new version a
+These pages describe version 1.2.0. It added [fine-mapping](https://github.com/sriramlab/SUMMIT/wiki/Fine-mapping), LD matrices from genotypes,
+[longitudinal traits](https://github.com/sriramlab/SUMMIT/wiki/Longitudinal-traits) and [GPUs](#gpus). Version 1.1.0 introduced the commands on these pages
+(`summit ldscore`, `summit sumstats`, `summit fit` and the others). Version 1.0.1 and earlier run the command lines of
+the previous form, which [Previous commands](https://github.com/sriramlab/SUMMIT/wiki/Previous-commands) lists next to their new form. Bioconda publishes a new version a
 day or more after its release on GitHub.
 
 The package contains the compiled modules, built for Python 3.11 and 3.12 against OpenBLAS, and needs no compiler.
@@ -101,10 +102,30 @@ openblas-devel` or `brew install openblas`) or a `BLA_VENDOR` in `CMAKE_ARGS`.
 options of the steps that the command runs, and `summit --help-flags` lists every option of the previous form.
 [Quick start](https://github.com/sriramlab/SUMMIT/wiki/Quick-start) runs a first analysis on synthetic data.
 
+## GPUs
+
+Some steps can run their genotype products on NVIDIA GPUs through [CuPy](https://docs.cupy.dev/en/stable/install.html),
+which is installed separately.
+
+```bash
+python -m pip install "cupy-cuda12x[ctk]"
+summit ldscore --geno ref/geno --device cuda --out ld/ref
+```
+
+`--device cuda` uses every GPU the job can see, `--device cuda:0,1` the ones listed, and `--device auto` uses GPUs when
+there are any. The default is `cpu`. A command that is given `cuda` stops when no GPU can be used. The products are
+computed in exact integer arithmetic, so CPU and GPU results agree to rounding. Each GPU product is checked against
+sums taken directly from the genotype codes, recomputed once if a check fails, and the run stops if it fails again.
+`--device` is an option of `summit ldscore` and `summit ldscore gxe`, and of `summit ldmatrix` and `summit finemap`, which
+use one GPU. Both genotype steps of SUMMIT-GxE with several contexts take it too
+([Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments)). With `summit fit --geno` it applies to the LD scores. The other
+steps run on the CPU, among them `summit sumstats`, windowed LD scores, binary traits and epistasis. GPUs read hard calls,
+so LD scores from PGEN dosages stay on the CPU as well.
+
 ## Tested environments and hardware
 
 LD-score, heritability and genetic-correlation analyses run on ordinary CPUs. No GPU or other special hardware is
-needed. Memory and runtime grow with the number of samples, SNPs and annotations, and with the number of random
+needed, and [GPUs](#gpus) speed up some steps. Memory and runtime grow with the number of samples, SNPs and annotations, and with the number of random
 vectors of the LD-score estimator ([LD scores](https://github.com/sriramlab/SUMMIT/wiki/LD-scores#genome-wide-ld-scores)). The synthetic examples of
 [Quick start](https://github.com/sriramlab/SUMMIT/wiki/Quick-start) run on a desktop.
 

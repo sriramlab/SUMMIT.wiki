@@ -25,7 +25,7 @@ below. The schema number identifies the layout of the directory.
 
 ```text
 gwas/traits.sumstats: summary statistics (schema 1), aggregate statistics only
-made by summit 1.1.0: summit sumstats, 2026-12-18T23:09:24+00:00
+made by summit 1.2.0: summit sumstats, 2026-12-18T23:09:24+00:00
 status: validated
 genotypes: 2048 variants; 512 samples in the files, 512 analyzed
 covariates: cov1, cov2
@@ -71,7 +71,9 @@ are about 0.5% smaller with 200 equal blocks. It names every
 parameter and arranges some of them in groups, such as the matrix Ω of a G×E
 fit. It holds counts of people and no value of any person. `summit fit gxe
 --write-model` writes one for a G×E fit
-([G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models#the-fit-summit-fit-gxe)), and `write_model` in
+([G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models#the-fit-summit-fit-gxe)), `summit fit --matrix --write-model`
+one for the genetic covariance matrix of several traits, `summit fit longitudinal` one for the
+level and change of a trait ([Longitudinal traits](https://github.com/sriramlab/SUMMIT/wiki/Longitudinal-traits)), and `write_model` in
 `summit.context.model` writes one for a SUMMIT-GxE fit
 ([Propagate](https://github.com/sriramlab/SUMMIT/wiki/Propagate)).
 
@@ -199,6 +201,10 @@ error of each failed unit and the tables collected over the units. Both exit wit
 status 0 when everything is done and 1 otherwise.
 
 ## Other outputs
+
+`summit report PREFIX.phenotypes.longitudinal.json` prints what
+[`summit sumstats longitudinal`](https://github.com/sriramlab/SUMMIT/wiki/Longitudinal-traits) estimated from the readings of each trait,
+which are the numbers of people and readings, the follow-up and the variation between people.
 
 For polygenic-score weights, `summit report WEIGHTS` prints the description that
 [`summit pgs`](https://github.com/sriramlab/SUMMIT/wiki/Polygenic-scores) records with the weights. For G×E LD scores of

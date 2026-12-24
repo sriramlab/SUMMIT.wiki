@@ -51,6 +51,16 @@ counts per annotation), `OUT.gw.log`, `OUT.gw.mc.tsv` with the random-vector err
 by annotation, and the run record `OUT.run.json` ([Reports](https://github.com/sriramlab/SUMMIT/wiki/Reports#run-records)).
 `summit fit --ldscores OUT` finds `OUT.gw.ldscore.gz` from the prefix.
 
+Keep every SNP of the genotype file. One that does not vary among the people of the
+LD sample has no correlation with any other SNP. It keeps its row, counts in no LD
+score and takes no part in a fit. Its own LD score is written as `nan`, or its `V` is
+0 when the file has that column.
+
+SUMMIT 1.1.0 and earlier counted such SNPs when LD scores were computed without
+covariates or with `--snp-var-weights-off`, and the heritability fitted with those
+files is too high. Compute the LD scores again if the genotype file has SNPs that do
+not vary among the people of the LD sample. Files without such SNPs are not affected.
+
 ## Covariates and SNP-variance weights
 
 With `--covar`, genome-wide LD scores are computed from genotypes adjusted for the

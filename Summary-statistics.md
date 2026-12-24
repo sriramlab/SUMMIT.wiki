@@ -18,18 +18,19 @@ correlation needs. On a synthetic benchmark it ran faster than plink2 and regeni
 | `binary` | also logistic score tests of 0/1 traits ([below](#binary-traits)) | experimental |
 | `gxe` | additive and interaction statistics for one context per model, a column of the context table such as age or a treatment, with the terms that `summit fit gxe` needs ([G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models)) | validated |
 | `quantile` | GWAS of 11 phenotypes derived from the ranks of one trait ([Quantile genetics](https://github.com/sriramlab/SUMMIT/wiki/Quantile-genetics)) | validated |
+| `longitudinal` | GWAS of the level of a trait and of its change within people, from a table of repeated readings ([Longitudinal traits](https://github.com/sriramlab/SUMMIT/wiki/Longitudinal-traits)) | experimental |
 | `relatives` | the related pairs' part of each trait's statistics ([Related individuals](https://github.com/sriramlab/SUMMIT/wiki/Related-individuals)) | validated |
 | `ancestry` | effects estimated separately for the alleles inherited from each source population of an admixed sample ([Local ancestry](https://github.com/sriramlab/SUMMIT/wiki/Local-ancestry)) | experimental |
 
-`summit sumstats ancestry` reads phased PGEN files with local-ancestry calls and
-has been checked in simulations only. `gxe` and `relatives` read PLINK 1 files only
+`summit sumstats ancestry` reads phased PGEN files with local-ancestry calls. It and
+`longitudinal` have been checked in simulations only. `gxe` and `relatives` read PLINK 1 files only
 ([Input files](https://github.com/sriramlab/SUMMIT/wiki/Input-files#genotypes)).
 
 ## Options
 
 | Option | Meaning |
 |---|---|
-| `--geno PREFIX` | genotypes: PLINK 1 (`PREFIX.bed`, `.bim`, `.fam`) or PLINK 2 (`PREFIX.pgen`, `.pvar`, `.psam`); give the file name with its extension when both share the prefix |
+| `--geno PREFIX` | genotypes: PLINK 1 (`PREFIX.bed`, `.bim`, `.fam`) or PLINK 2 (`PREFIX.pgen`, `.pvar`, `.psam`); give the file name with its extension when both share the prefix. `@` stands for the chromosome number when each chromosome has its own files |
 | `--pheno FILE` | phenotype table, `FID IID` (or `IID`) then one column per trait |
 | `--trait NAME` | traits to analyze; repeat the option or separate names with commas (default every column) |
 | `--covar FILE` | covariate table, `FID IID` (or `IID`) then one column per covariate |
@@ -42,7 +43,8 @@ has been checked in simulations only. `gxe` and `relatives` read PLINK 1 files o
 | `--part K/N`, `--merge` | split the variants into N parts run separately, then join them ([below](#splitting-a-run-into-parts)) |
 
 In the phenotype and covariate tables, `NA`, `N/A`, `na`, `nan`, `NaN`, `-9` and
-empty fields are missing (`--missing-values` changes the list). `--help-all` lists
+empty fields are missing (`--missing-values` changes the list, and
+[Input files](https://github.com/sriramlab/SUMMIT/wiki/Input-files#covariates-contexts-and-phenotypes) describes the tables). `--help-all` lists
 further settings, such as `--vif`, the largest variance inflation of a variant by
 the covariates (default 50) before the variant is skipped.
 

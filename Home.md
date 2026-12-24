@@ -17,9 +17,10 @@ typical analysis.
 | Command | What it does |
 |---|---|
 | [`summit ldscore`](https://github.com/sriramlab/SUMMIT/wiki/LD-scores) | computes LD scores, genome-wide or by SNP class, and the LD scores that the keywords below need |
-| [`summit ldmatrix`](https://github.com/sriramlab/SUMMIT/wiki/LD-matrices) | computes regional LD matrices of admixed samples for fine-mapping |
+| [`summit ldmatrix`](https://github.com/sriramlab/SUMMIT/wiki/LD-matrices) | computes the LD matrix of a region for fine-mapping |
 | [`summit sumstats`](https://github.com/sriramlab/SUMMIT/wiki/Summary-statistics) | runs the GWAS of many traits in one pass over the genotypes |
 | [`summit fit`](https://github.com/sriramlab/SUMMIT/wiki/Heritability-and-genetic-correlation) | estimates h², rg and the other variance-component models |
+| [`summit finemap`](https://github.com/sriramlab/SUMMIT/wiki/Fine-mapping) | finds the variants likely to be behind the associations of a region |
 | [`summit propagate`](https://github.com/sriramlab/SUMMIT/wiki/Propagate) | predicts the genetic covariance that a fitted model implies for derived phenotypes |
 | [`summit report`](https://github.com/sriramlab/SUMMIT/wiki/Reports) | describes and checks SUMMIT outputs, and tests whether genetic effects differ across the quantiles of a trait |
 | [`summit pgs`](https://github.com/sriramlab/SUMMIT/wiki/Polygenic-scores) | fits polygenic-score weights and computes scores |
@@ -39,6 +40,7 @@ in every command. A few options of single steps differ, and
 | `gxe` | gene-by-environment interaction with one context, an exposure such as age, sex or a treatment, with residual variance that depends on the context | [G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models) |
 | `nxe` | accepted after `gxe` and changes nothing, because `gxe` always lets the residual variance depend on the context | [G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models) |
 | `quantile` | genetic covariance across the quantiles of a trait, measured through 11 phenotypes derived from its ranks | [Quantile genetics](https://github.com/sriramlab/SUMMIT/wiki/Quantile-genetics) |
+| `longitudinal` | the level of a trait and its change within people, from repeated readings | [Longitudinal traits](https://github.com/sriramlab/SUMMIT/wiki/Longitudinal-traits) |
 | `binary` | 0/1 traits, with logistic GWAS and liability-scale models of one trait or a pair | [Binary traits](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC) |
 | `relatives` | GWAS samples that include related people | [Related individuals](https://github.com/sriramlab/SUMMIT/wiki/Related-individuals) |
 | `direct` | direct genetic effects estimated from siblings | [Related individuals](https://github.com/sriramlab/SUMMIT/wiki/Related-individuals) |

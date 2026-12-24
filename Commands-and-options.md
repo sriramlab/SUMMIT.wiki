@@ -18,9 +18,10 @@ the previous form ([below](#options-of-the-previous-form)).
 | Command | Makes | Reads participant data |
 |---|---|---|
 | [`summit ldscore`](https://github.com/sriramlab/SUMMIT/wiki/LD-scores) | LD scores | genotypes, and contexts or covariates where needed |
-| [`summit ldmatrix`](https://github.com/sriramlab/SUMMIT/wiki/LD-matrices) | regional LD matrices for fine-mapping | panel genotypes |
-| [`summit sumstats`](https://github.com/sriramlab/SUMMIT/wiki/Summary-statistics) | summary statistics | genotypes, phenotypes and covariates |
+| [`summit ldmatrix`](https://github.com/sriramlab/SUMMIT/wiki/LD-matrices) | regional LD matrices for fine-mapping | genotypes, phenotypes and covariates; panel genotypes with `admixed` |
+| [`summit sumstats`](https://github.com/sriramlab/SUMMIT/wiki/Summary-statistics) | summary statistics | genotypes, phenotypes (or repeated readings) and covariates |
 | [`summit fit`](https://github.com/sriramlab/SUMMIT/wiki/Heritability-and-genetic-correlation) | h², rg, G×E variance components, liability-scale PCGC fits, cross-quantile matrices | none, unless given `--geno` and `--pheno`, or `--pheno-rg`; with `quantile`, the rank-based phenotype files |
+| [`summit finemap`](https://github.com/sriramlab/SUMMIT/wiki/Fine-mapping) | inclusion probabilities and credible sets of a region | none |
 | [`summit propagate`](https://github.com/sriramlab/SUMMIT/wiki/Propagate) | the genetic covariance of derived phenotypes | the target sample's phenotypes in `--step loadings` |
 | [`summit report`](https://github.com/sriramlab/SUMMIT/wiki/Reports) | descriptions of SUMMIT outputs and cross-quantile tests | none |
 | [`summit pgs`](https://github.com/sriramlab/SUMMIT/wiki/Polygenic-scores) | polygenic-score weights and scores | genotypes; the scores are participant-level |
@@ -34,6 +35,8 @@ the previous form ([below](#options-of-the-previous-form)).
 | `--pheno FILE` | phenotype table, `FID IID` then one column per trait; `summit sumstats` also accepts `IID` alone |
 | `--trait NAME` | trait columns; repeat the option or separate names with commas |
 | `--covar FILE` | covariate table, `FID IID` then one column per covariate; `summit sumstats` also accepts `IID` alone |
+| `--readings FILE` | repeated readings, one row per reading with `FID IID`, the time and one column per trait ([Longitudinal traits](https://github.com/sriramlab/SUMMIT/wiki/Longitudinal-traits)) |
+| `--time NAME`, `--source NAME` | columns of `--readings` with the time of each reading and where it comes from |
 | `--contexts FILE` | context table, `FID IID` then one column per context, an exposure such as age, sex or a treatment |
 | `--context NAME` | context columns of `--contexts`, separated by commas, each fitted as its own model; `summit ldscore gxe` and `summit sumstats gxe` use every column by default, and `summit fit gxe` takes one and needs it when the LD scores hold several contexts |
 | `--keep FILE` | people to analyze ([Input files](https://github.com/sriramlab/SUMMIT/wiki/Input-files#covariates-contexts-and-phenotypes) gives the format of each command) |
@@ -50,11 +53,13 @@ the previous form ([below](#options-of-the-previous-form)).
 |---|---|
 | `--method NAME` | estimator of `summit fit binary`, `pcgc` (default), `liability`, `pcgc-inverse`, `pcgc-basis` or `pcgc-ld` ([PCGC methods](https://github.com/sriramlab/SUMMIT/wiki/PCGC-methods)) |
 | `--matrix` | in `summit fit`, h² of each trait and rg of every pair ([`summit fit`](https://github.com/sriramlab/SUMMIT/wiki/Heritability-and-genetic-correlation#many-traits)) |
+| `--write-model` | also write the estimates and their jackknife replicates as `OUT.model.npz`, in `summit fit --matrix` and `summit fit gxe` ([Reports](https://github.com/sriramlab/SUMMIT/wiki/Reports#model-files)) |
 | `--njack N` | number of jackknife blocks (default 200; `chr` for `summit fit gxe`), or `chr` for one block per chromosome |
 | `--nxe-se auto\|on\|off` | person-level term of the standard errors of N×E in `summit sumstats gxe` and `summit fit gxe` (default `auto`); `off` skips the two weighted copies of each trait and leaves the N×E standard errors blank ([G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models#the-fit-summit-fit-gxe)) |
 | `--crossblock-se auto\|on\|off` | between-block signal term of the standard errors of `summit fit gxe` (default `auto`: added when the reference carries its per-block LD scalars; `off` keeps the SNP-block jackknife alone) ([G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models#the-fit-summit-fit-gxe)) |
 | `--seed N` | random seed |
 | `--block-size N` | variants per genotype block |
+| `--device NAME` | where genotype products run, `cpu` (default), `cuda`, `cuda:0,1` or `auto` ([GPUs](https://github.com/sriramlab/SUMMIT/wiki/Installation#gpus)) |
 
 ## Running options
 
@@ -172,7 +177,8 @@ output arrays.
 
 `summit reference plan` sizes the reference of SUMMIT-GxE with several contexts.
 The reference keeps the sums of its per-SNP LD scores within the `--njack` blocks,
-and the plan adds the per-SNP scores themselves only with `--per-variant-panel`
+and the plan adds the per-SNP scores themselves only with `--per-variant-panel`.
+`--device-count` and `--device-memory-gib` size a run on GPUs
 ([Multiple environments](https://github.com/sriramlab/SUMMIT/wiki/Multiple-environments#running-summit-gxe)).
 
 G×E also provides `--gxe-native-workspace-gib`, the workspace of each call to the
@@ -281,6 +287,7 @@ See [G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models), and for 
 |---|---|
 | `--gxe-max-condition` | Largest condition number accepted for the normal equations of a G×E fit in `summit fit gxe` and `summit --gxe-fit-batch` (default 1e12). A full fit or jackknife replicate above it, or of deficient rank, stops the run. |
 | `--gxe-native-backend` | `direct` selects the compiled G×E code in place of the NumPy default. It reads BED input and needs `--rand-dist rademacher` ([G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models#native-backend-on-linux-and-macos)). |
+| `--binary-ld-blocks N` | In `summit fit binary gxe --geno`, the number of contiguous SNP blocks within which the reference moments are summed (default 200, or that of `--binary-crossblock-blocks`). It is the largest `--njack` that a later fit of the moments can use ([Generalized G×E PCGC](https://github.com/sriramlab/SUMMIT/wiki/Generalized-GxE-PCGC#fit-the-saved-moments)). |
 | `--binary-crossblock-blocks N` | In `summit fit binary gxe --geno`, also stores sums over participants, without any participant rows. From them the fit adds the covariance between SNP blocks that arises because every block uses the same participants. It helps only when people outnumber SNPs about 8 to 1 or more. Fit with the same block count by leaving out `--njack` ([Generalized G×E PCGC](https://github.com/sriramlab/SUMMIT/wiki/Generalized-GxE-PCGC#standard-errors)). |
 | `--allow-ill-conditioned-gxe` | Fits such systems anyway by a minimum-norm least-squares (pseudoinverse) solve and records `"identifiable": false` in `.gxe.fit.json`. |
 | `--gxe-missing-values` | Comma-separated tokens read as missing in the context, covariate and phenotype files of `summit ldscore gxe` and `summit sumstats gxe` (default `-9,NA,NaN,nan,.,None,null`). `summit ldscore gxe` drops people with a missing value. `summit sumstats gxe` stops instead, because its traits must be complete for everyone in the sample of the LD scores. |
