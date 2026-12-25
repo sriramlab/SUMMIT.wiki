@@ -21,6 +21,7 @@
 - [Quantile genetics](https://github.com/sriramlab/SUMMIT/wiki/Quantile-genetics)
 - [Longitudinal traits](https://github.com/sriramlab/SUMMIT/wiki/Longitudinal-traits)
 - [Rare variants](https://github.com/sriramlab/SUMMIT/wiki/Rare-variants)
+- [Whole-genome predictors](https://github.com/sriramlab/SUMMIT/wiki/Whole-genome-predictors)
 - [Binary traits](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC)
 - [Related individuals](https://github.com/sriramlab/SUMMIT/wiki/Related-individuals)
 - [Local ancestry](https://github.com/sriramlab/SUMMIT/wiki/Local-ancestry)

@@ -42,6 +42,7 @@ in every command. A few options of single steps differ, and
 | `quantile` | genetic covariance across the quantiles of a trait, measured through 11 phenotypes derived from its ranks | [Quantile genetics](https://github.com/sriramlab/SUMMIT/wiki/Quantile-genetics) |
 | `longitudinal` | the level of a trait and its change within people, from repeated readings | [Longitudinal traits](https://github.com/sriramlab/SUMMIT/wiki/Longitudinal-traits) |
 | `genes` | rare variants, gene by gene | [Rare variants](https://github.com/sriramlab/SUMMIT/wiki/Rare-variants) |
+| `loco` | after `summit pgs`: what the variants of each chromosome predict of a trait, for GWAS with more power | [Whole-genome predictors](https://github.com/sriramlab/SUMMIT/wiki/Whole-genome-predictors) |
 | `binary` | 0/1 traits, with logistic GWAS and liability-scale models of one trait or a pair | [Binary traits](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC) |
 | `relatives` | GWAS samples that include related people | [Related individuals](https://github.com/sriramlab/SUMMIT/wiki/Related-individuals) |
 | `direct` | direct genetic effects estimated from siblings | [Related individuals](https://github.com/sriramlab/SUMMIT/wiki/Related-individuals) |
