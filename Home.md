@@ -41,6 +41,7 @@ in every command. A few options of single steps differ, and
 | `nxe` | accepted after `gxe` and changes nothing, because `gxe` always lets the residual variance depend on the context | [G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models) |
 | `quantile` | genetic covariance across the quantiles of a trait, measured through 11 phenotypes derived from its ranks | [Quantile genetics](https://github.com/sriramlab/SUMMIT/wiki/Quantile-genetics) |
 | `longitudinal` | the level of a trait and its change within people, from repeated readings | [Longitudinal traits](https://github.com/sriramlab/SUMMIT/wiki/Longitudinal-traits) |
+| `genes` | rare variants, gene by gene | [Rare variants](https://github.com/sriramlab/SUMMIT/wiki/Rare-variants) |
 | `binary` | 0/1 traits, with logistic GWAS and liability-scale models of one trait or a pair | [Binary traits](https://github.com/sriramlab/SUMMIT/wiki/Binary-traits-and-PCGC) |
 | `relatives` | GWAS samples that include related people | [Related individuals](https://github.com/sriramlab/SUMMIT/wiki/Related-individuals) |
 | `direct` | direct genetic effects estimated from siblings | [Related individuals](https://github.com/sriramlab/SUMMIT/wiki/Related-individuals) |

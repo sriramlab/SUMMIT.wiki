@@ -19,6 +19,7 @@ correlation needs. On a synthetic benchmark it ran faster than plink2 and regeni
 | `gxe` | additive and interaction statistics for one context per model, a column of the context table such as age or a treatment, with the terms that `summit fit gxe` needs ([G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models)) | validated |
 | `quantile` | GWAS of 11 phenotypes derived from the ranks of one trait ([Quantile genetics](https://github.com/sriramlab/SUMMIT/wiki/Quantile-genetics)) | validated |
 | `longitudinal` | GWAS of the level of a trait and of its change within people, from a table of repeated readings ([Longitudinal traits](https://github.com/sriramlab/SUMMIT/wiki/Longitudinal-traits)) | experimental |
+| `genes` | tests of rare variants gene by gene, also after `binary` ([Rare variants](https://github.com/sriramlab/SUMMIT/wiki/Rare-variants)) | experimental |
 | `relatives` | the related pairs' part of each trait's statistics ([Related individuals](https://github.com/sriramlab/SUMMIT/wiki/Related-individuals)) | validated |
 | `ancestry` | effects estimated separately for the alleles inherited from each source population of an admixed sample ([Local ancestry](https://github.com/sriramlab/SUMMIT/wiki/Local-ancestry)) | experimental |
 

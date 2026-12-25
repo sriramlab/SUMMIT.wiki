@@ -30,7 +30,8 @@ conda activate summit
 summit --version
 ```
 
-These pages describe version 1.3.0. It runs GWAS and the statistics of the one-context G×E model on
+These pages describe version 1.4.0, which adds the analysis of [rare variants](https://github.com/sriramlab/SUMMIT/wiki/Rare-variants) gene by gene.
+Version 1.3.0 runs GWAS and the statistics of the one-context G×E model on
 [GPUs](#gpus), computes one-context G×E references with compiled code by default
 ([G×E models](https://github.com/sriramlab/SUMMIT/wiki/GxE-models#compiled-code-and-numpy)), and corrects the covariance of the readings in
 [longitudinal traits](https://github.com/sriramlab/SUMMIT/wiki/Longitudinal-traits#the-covariance-in-versions-120-and-121). Version 1.2.1 corrected an error in
